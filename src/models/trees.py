@@ -1,4 +1,4 @@
-"""Tree-based non-linear model specifications for wildfire size prediction.
+"""Tree-based non-linear model specifications and diagnostics for wildfire size prediction.
 
 Includes:
 - Random Forest (`random_forest`): bagging ensemble of 300 trees with `class_weight="balanced"`.
@@ -6,9 +6,14 @@ Includes:
   per-row balanced sample weights (`compute_sample_weight("balanced", y)`). Full 8-combination
   5-fold cross-validation tuning on the 22,262-row training split measured 203.6 s with
   `n_jobs=1` (`refit=False`) and 38.5 s with `n_jobs=-1` (best CV AP = 0.6255).
+- Overfitting validation curve (`tree_overfitting_curve`, `plot_overfitting_curve`) across tree depths.
 """
 
+import matplotlib.pyplot as plt
+import pandas as pd
+from matplotlib.figure import Figure
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+from sklearn.model_selection import validation_curve
 from sklearn.pipeline import Pipeline
 from sklearn.utils.class_weight import compute_sample_weight
 
@@ -89,3 +94,62 @@ def get_specs() -> list[ModelSpec]:
         list[ModelSpec]: The configured Random Forest and Gradient Boosting specifications.
     """
     return [_random_forest_spec(), _gradient_boosting_spec()]
+
+
+def tree_overfitting_curve(X, y, cv, depths=(2, 4, 8, 12, None)) -> pd.DataFrame:
+    """Compute training and validation average precision across Random Forest tree depths.
+
+    Args:
+        X: Feature DataFrame.
+        y: Binary target Series.
+        cv: Cross-validation splitter.
+        depths: Sequence of `max_depth` values to evaluate.
+
+    Returns:
+        pd.DataFrame: Table with columns `max_depth`, `train_ap`, and `val_ap`.
+    """
+    depth_list = list(depths)
+    pipeline = _random_forest_spec().build_pipeline()
+    train_scores, val_scores = validation_curve(
+        pipeline,
+        X,
+        y,
+        param_name="clf__max_depth",
+        param_range=depth_list,
+        cv=cv,
+        scoring="average_precision",
+    )
+    return pd.DataFrame(
+        {
+            "max_depth": pd.Series(depth_list, dtype=object),
+            "train_ap": train_scores.mean(axis=1),
+            "val_ap": val_scores.mean(axis=1),
+        }
+    )
+
+
+def plot_overfitting_curve(curve: pd.DataFrame) -> Figure:
+    """Plot training and validation average precision versus tree `max_depth`.
+
+    Args:
+        curve: DataFrame from `tree_overfitting_curve` with columns
+            `max_depth`, `train_ap`, and `val_ap`.
+
+    Returns:
+        Figure: Matplotlib figure containing the training and validation curves.
+    """
+    labels = ["None (unlimited)" if (d is None or pd.isna(d)) else str(int(d)) for d in curve["max_depth"]]
+    x_positions = list(range(len(labels)))
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.plot(x_positions, curve["train_ap"], marker="o", label="Train AP")
+    ax.plot(x_positions, curve["val_ap"], marker="s", label="Validation AP")
+    ax.set_xticks(x_positions)
+    ax.set_xticklabels(labels)
+    ax.set_xlabel("Max Depth (max_depth)")
+    ax.set_ylabel("Average Precision (AP)")
+    ax.set_title("Random Forest Bias-Variance Trade-off Across Tree Depths")
+    ax.legend()
+    ax.grid(True, linestyle="--", alpha=0.4)
+    fig.tight_layout()
+    return fig
