@@ -15,6 +15,7 @@ convention = "google"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = [
     "integration: slow test that uses the full dataset (deselect with -m 'not integration')",
 ]
