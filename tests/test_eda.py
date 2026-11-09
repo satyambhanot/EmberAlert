@@ -40,13 +40,13 @@ def test_save_writes_a_png(full_xy, tmp_path):
 
 def test_category_plot_has_one_axes_per_column(full_xy):
     X, y = full_xy
-    fig = plot_large_rate_by_category(X, y, columns=["cause_group", "fuel_type", "fire_type"])
+    fig = plot_large_rate_by_category(X, y, columns=["fire_origin", "fuel_type", "fire_type"])
     assert len(fig.axes) == 3
 
 
 def test_category_plot_with_a_single_column(full_xy):
     X, y = full_xy
-    assert len(plot_large_rate_by_category(X, y, columns=["cause_group"]).axes) == 1
+    assert len(plot_large_rate_by_category(X, y, columns=["fire_origin"]).axes) == 1
 
 
 def test_numeric_plot_has_one_axes_per_column(full_xy):

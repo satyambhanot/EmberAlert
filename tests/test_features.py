@@ -14,10 +14,9 @@ from src.features import (
 
 
 def _raw_frame(**overrides):
-    """Three plausible rows with the 18 raw columns that feed build_features; override what a test cares about."""
+    """Three plausible rows with the 17 raw columns that feed build_features; override what a test cares about."""
     data = {
         "FIRE_NUMBER": ["CWF001", "EWF002", "MWF003"],
-        "GENERAL_CAUSE": ["Lightning", "Resident", "Recreation"],
         "FIRE_ORIGIN": ["Provincial Land", "Private Land", "Provincial Land"],
         "DETECTION_AGENT_TYPE": ["LKT", "AIR", "GRP"],
         "FUEL_TYPE": ["C2", "M1", "O1a"],
@@ -41,7 +40,7 @@ def _raw_frame(**overrides):
 
 def test_raw_columns_partition(raw_full):
     leakage, unused, used = set(LEAKAGE_COLUMNS), set(UNUSED_COLUMNS), set(USED_RAW_COLUMNS)
-    assert (len(leakage), len(unused), len(used)) == (24, 8, 18)
+    assert (len(leakage), len(unused), len(used)) == (24, 9, 17)
     assert leakage.isdisjoint(unused)
     assert leakage.isdisjoint(used)
     assert unused.isdisjoint(used)
@@ -49,21 +48,21 @@ def test_raw_columns_partition(raw_full):
 
 
 def test_build_features_shape_unchanged(raw_full):
-    assert build_features(raw_full).shape == (27828, 19)
+    assert build_features(raw_full).shape == (27828, 18)
 
 
 def test_features_contain_no_leakage_column(raw_full):
     assert set(build_features(raw_full).columns).isdisjoint(LEAKAGE_COLUMNS)
 
 
-def test_frame_helper_has_the_18_raw_columns():
+def test_frame_helper_has_the_17_raw_columns():
     assert list(_raw_frame().columns) == USED_RAW_COLUMNS
 
 
 def test_columns_and_order():
     X = build_features(_raw_frame())
     assert list(X.columns) == CATEGORICAL_FEATURES + NUMERIC_FEATURES
-    assert X.shape[1] == 19
+    assert X.shape[1] == 18
 
 
 def test_forest_area_is_first_letter_of_fire_number():
@@ -71,9 +70,10 @@ def test_forest_area_is_first_letter_of_fire_number():
     assert X["forest_area"].tolist() == ["C", "M", "P"]
 
 
-def test_cause_group_is_lightning_or_human_other():
-    X = build_features(_raw_frame(GENERAL_CAUSE=["Lightning", "Resident", "Recreation"]))
-    assert X["cause_group"].tolist() == ["Lightning", "Human/other", "Human/other"]
+def test_cause_group_is_not_a_feature():
+    X = build_features(_raw_frame())
+    assert "cause_group" not in X.columns
+    assert "GENERAL_CAUSE" in UNUSED_COLUMNS
 
 
 def test_whitespace_is_stripped_and_blank_becomes_nan():
@@ -116,7 +116,7 @@ def test_build_features_does_not_modify_its_input():
 @pytest.mark.integration
 def test_real_data_counts(raw_full):
     X, y = build_features(raw_full), make_target(raw_full)
-    assert X.shape == (27828, 19)
+    assert X.shape == (27828, 18)
     assert y.sum() == 932
     assert (X.isna().sum() > 0).sum() == 10
     assert X["fire_type"].isna().sum() == 2651

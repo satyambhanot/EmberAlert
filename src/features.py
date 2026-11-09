@@ -61,12 +61,10 @@ LEAKAGE_COLUMNS = {
     "FIRST_EX_SIZE_PERIMETER": "status update after assessment",
 }
 
-# The 18 raw columns that feed build_features().
+# The 17 raw columns that feed build_features().
 # FIRE_NUMBER: identifier, only its first letter (forest area) is used.
-# GENERAL_CAUSE: the final cause may be revised after investigation, so only Lightning vs Human/other is used.
 USED_RAW_COLUMNS = [
     "FIRE_NUMBER",
-    "GENERAL_CAUSE",
     "FIRE_ORIGIN",
     "DETECTION_AGENT_TYPE",
     "FUEL_TYPE",
@@ -87,6 +85,7 @@ USED_RAW_COLUMNS = [
 
 # Columns that are not leakage and not used either, with the reason for each.
 UNUSED_COLUMNS = {
+    "GENERAL_CAUSE": "dropped after the cause_group audit (docs/DEVIATIONS.md): no gain, may leak",
     "YEAR": "kept out of the features; useful for a time-based train/test check",
     "FIRE_START_DATE": "often an estimate revised later",
     "DISCOVERED_DATE": "21% missing; REPORTED_DATE is used instead",
@@ -100,7 +99,6 @@ UNUSED_COLUMNS = {
 # Features available at the initial assessment (after build_features()).
 CATEGORICAL_FEATURES = [
     "forest_area",  # first letter of FIRE_NUMBER (C = Calgary, E = Edson, ...)
-    "cause_group",  # Lightning vs Human/other (coarse cause is known at assessment)
     "fire_origin",  # land ownership
     "detection_agent",  # LKT lookout, AIR air patrol, GRP ground, UNP unplanned, CAM camera
     "fuel_type",  # vegetation the fire is burning in
@@ -171,7 +169,6 @@ def build_features(raw):
 
     X = pd.DataFrame(index=raw.index)
     X["forest_area"] = raw["FIRE_NUMBER"].str[0]
-    X["cause_group"] = np.where(raw["GENERAL_CAUSE"] == "Lightning", "Lightning", "Human/other")
     X["fire_origin"] = raw["FIRE_ORIGIN"]
     X["detection_agent"] = raw["DETECTION_AGENT_TYPE"]
     X["fuel_type"] = raw["FUEL_TYPE"]
