@@ -33,23 +33,31 @@ THRESHOLD = 0.01
 
 
 def make_variants(raw):
-    """Return the three feature versions as a dict from variant name to feature DataFrame."""
+    """Return the three feature versions as a dict from variant name to feature DataFrame.
+
+    ``build_features`` no longer contains ``cause_group`` (this audit is why), so variants (a) and (b) add the column
+    back here.
+    """
     X = build_features(raw)
-    own_category = X.copy()
+    lightning = raw["GENERAL_CAUSE"] == "Lightning"
     under_investigation = raw["GENERAL_CAUSE"] == "Under Investigation"
-    own_category["cause_group"] = own_category["cause_group"].where(~under_investigation, "Under Investigation")
+    as_now = np.where(lightning, "Lightning", "Human/other")
+    own_category = np.where(under_investigation, "Under Investigation", as_now)
     return {
-        "a_as_now": X,
-        "b_own_category": own_category,
-        "c_removed": X.drop(columns="cause_group"),
+        "a_as_now": X.assign(cause_group=as_now),
+        "b_own_category": X.assign(cause_group=own_category),
+        "c_removed": X,
     }
 
 
 def _preprocessor(X, scale_numeric):
-    """Shared preprocessor restricted to the columns that exist in ``X``."""
+    """Shared preprocessor; any column of ``X`` the template does not know (``cause_group``) is one-hot encoded."""
     template = build_preprocessor(scale_numeric=scale_numeric)
-    keep = [(name, step, [c for c in cols if c in X.columns]) for name, step, cols in template.transformers]
-    return ColumnTransformer(keep)
+    known = {c for _, _, cols in template.transformers for c in cols}
+    extra = [c for c in X.columns if c not in known]
+    return ColumnTransformer(
+        [(name, step, cols + extra if name == "cat" else cols) for name, step, cols in template.transformers]
+    )
 
 
 def oof_average_precision(X, y, cv):

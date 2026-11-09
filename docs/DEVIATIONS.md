@@ -22,6 +22,6 @@ outcome and inflate the models.
 **Decision rule.** If removing `cause_group` changes both average precisions by less than 0.01, remove it: it is the
 simplest option and carries no leakage risk. Otherwise keep the safest variant that scores well.
 
-**Decision.** Remove `cause_group`. Removing it changed the average precision by 0.000 (logistic regression) and 0.004
+**Decision.** Remove `cause_group`. Removing it changed the average precision by 0.000 (logistic regression) and 0.003
 (gradient boosting), both below 0.01, so the rule says remove it. `build_features` then returns 18 features (9
 categorical, 9 numeric) instead of 19.
