@@ -77,14 +77,14 @@ UNUSED_COLUMNS = {
 
 # Features available at the initial assessment (after build_features()).
 CATEGORICAL_FEATURES = [
-    "forest_area",        # first letter of FIRE_NUMBER (C = Calgary, E = Edson, ...)
-    "cause_group",        # Lightning vs Human/other (coarse cause is known at assessment)
-    "fire_origin",        # land ownership
-    "detection_agent",    # LKT lookout, AIR air patrol, GRP ground, UNP unplanned, CAM camera
-    "fuel_type",          # vegetation the fire is burning in
-    "weather",            # weather conditions over the fire
-    "fire_type",          # ground / surface / crown
-    "slope_position",     # position on slope
+    "forest_area",  # first letter of FIRE_NUMBER (C = Calgary, E = Edson, ...)
+    "cause_group",  # Lightning vs Human/other (coarse cause is known at assessment)
+    "fire_origin",  # land ownership
+    "detection_agent",  # LKT lookout, AIR air patrol, GRP ground, UNP unplanned, CAM camera
+    "fuel_type",  # vegetation the fire is burning in
+    "weather",  # weather conditions over the fire
+    "fire_type",  # ground / surface / crown
+    "slope_position",  # position on slope
     "wind_direction",
     "report_month",
 ]
@@ -195,7 +195,9 @@ def build_preprocessor(scale_numeric=True):
         SimpleImputer(strategy="constant", fill_value="missing"),
         OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=20),
     )
-    return ColumnTransformer([
-        ("num", make_pipeline(*numeric_steps), NUMERIC_FEATURES),
-        ("cat", categorical_pipeline, CATEGORICAL_FEATURES),
-    ])
+    return ColumnTransformer(
+        [
+            ("num", make_pipeline(*numeric_steps), NUMERIC_FEATURES),
+            ("cat", categorical_pipeline, CATEGORICAL_FEATURES),
+        ]
+    )

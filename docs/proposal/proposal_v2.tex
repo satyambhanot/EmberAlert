@@ -61,10 +61,12 @@ recall for large fires instead of accuracy, which would be 96.7\% just by predic
         status updates, causes found by later investigation), and keeping them would make the model look much
         better than it is. For example, 43\% of named fires became large versus 2\% of unnamed ones, simply because
         only significant fires get a name. Using the official data dictionary, we drop 22 columns like these, plus
-        the 2 size columns the target comes from.
-  \item \textbf{Engineer features.} From what is left we build 19 features, including the forest area (from the fire
-        number), lightning vs.\ human cause, the month and hour of the report, the time between report and
-        assessment, and the log of the fire size at assessment.
+        the 2 size columns the target comes from. The detailed cause found by later investigation is among the
+        dropped columns.
+  \item \textbf{Engineer features.} Another 8 columns (IDs, duplicate dates, assessor names) are left out, so 18
+        columns remain. From them we build 19 features, including the forest area (from the fire number), the
+        coarse lightning vs.\ human cause recorded at the assessment, the month and hour of the report, the time
+        between report and assessment, and the log of the fire size at assessment.
   \item \textbf{Split the data.} We use a stratified 80/20 train/test split so both sets keep the 3.3\% large-fire
         rate. The test set is not touched until the final evaluation.
   \item \textbf{Set baselines.} A \code{DummyClassifier}, and a logistic regression that only uses the size at
@@ -76,19 +78,19 @@ recall for large fires instead of accuracy, which would be 96.7\% just by predic
         of the training set and then refit the best setting on the full training set.
   \item \textbf{Pick a threshold, then test once.} The models score fires differently (probabilities, SVM
         distances, or the few distinct values k-NN gives), so we set each threshold by rank: the cutoff is the 90th
-        percentile of that model's out-of-fold scores on the training set, which flags about 10\% of fires. The
-        cutoff is then applied unchanged to the test set and we report the share actually flagged (k-NN has many
-        tied scores, so we use distance weighting). Only then do we evaluate on the test set and look at which
-        features drive the predictions.
+        percentile of that model's out-of-fold scores on the training set (from \code{cross\_val\_predict}), which
+        flags about 10\% of fires. The cutoff is then applied unchanged to the test set and we report the share
+        actually flagged. Only then do we evaluate on the test set and look at which features drive the predictions.
   \item \textbf{Check over time.} Big fire seasons (for example 2011, 2016 and 2023) cluster in time, so a random
         split can put the same season in both training and test sets. We also retrain the final model on
         2006--2021 and test on 2022--2025, and report how much performance drops compared with the random split.
 \end{enumerate}
 
-\textbf{Success criteria.} In a quick first check, the size-only baseline already reached an average precision of
-about 0.52 and caught 74\% of large fires when flagging 10\% of all fires. We will call the project a success if
-our best model (1) beats both baselines on average precision and (2) catches at least 80\% of large fires while
-flagging at most 10\% of all fires. As a stretch goal, we would like at least 65\% recall when flagging only 5\%.
+\textbf{Success criteria.} In a quick first check (\code{scripts/baseline\_check.py} in our repository), the
+size-only baseline reached an average precision of about 0.50 and caught 74\% of large fires among the 10\% of fires
+it scored highest. We will call the project a success if our best model (1) beats both baselines on average
+precision and (2) catches at least 80\% of large fires among the 10\% of test fires it scores highest. As a stretch
+goal, we would like at least 65\% recall among the top 5\%.
 
 \section{What: Dataset, Models, Framework, Components}
 \textbf{Dataset:} \emph{Historical wildfire data: 2006 to 2025}, Government of Alberta, Forestry and Parks.\\
@@ -132,8 +134,9 @@ $\rightarrow$ chronological check $\rightarrow$ visualization.
         unseen categories do not cause errors); \code{StandardScaler} for Logistic Regression, the two SVMs and
         k-NN, but not for the tree models. Fire size at assessment is log-transformed because it is very skewed.
   \item \emph{Class imbalance:} \code{class\_weight="balanced"} for Logistic Regression, both SVMs and Random
-        Forest; balanced sample weights for Gradient Boosting. k-NN has no weighting option, which we will point
-        out when comparing results.
+        Forest; balanced sample weights for Gradient Boosting. k-NN has no \code{class\_weight} option, which we will
+        point out when comparing results. Its \code{weights} hyperparameter only decides how much closer neighbours
+        count, and \code{"distance"} also reduces tied scores.
   \item \emph{Tuning and evaluation:} \code{GridSearchCV} with 5-fold \code{StratifiedKFold}. Metrics are average
         precision (PR-AUC), ROC-AUC, precision, recall, F1 and recall at a fixed alert budget. The SVMs are scored
         with \code{decision\_function}, so they do not need probability outputs. Comparing training and validation
