@@ -192,17 +192,20 @@ def build_features(raw):
     return X[CATEGORICAL_FEATURES + NUMERIC_FEATURES]
 
 
-def build_preprocessor(scale_numeric=True):
+def build_preprocessor(scale_numeric=True, missing_as_category=True):
     """Create the ColumnTransformer shared by every model.
 
     Numeric columns: median imputation, then standard scaling (needed by
     LogisticRegression, LinearSVC, SVC and KNN; skipped for tree models).
-    Categorical columns: missing values become their own "missing" category,
+    Categorical columns: missing values become their own "missing" category
+    (or the most frequent category if ``missing_as_category`` is False),
     then one-hot encoding. Categories seen fewer than 20 times are grouped
     together, and categories never seen in training are ignored.
 
     Args:
         scale_numeric: set False for tree-based models, which do not need scaling.
+        missing_as_category: set False to fill missing categorical values with the most frequent category instead
+            of a separate "missing" category (used for the missing-value comparison).
 
     Returns:
         sklearn.compose.ColumnTransformer (unfitted).
@@ -210,8 +213,12 @@ def build_preprocessor(scale_numeric=True):
     numeric_steps = [SimpleImputer(strategy="median")]
     if scale_numeric:
         numeric_steps.append(StandardScaler())
+    if missing_as_category:
+        categorical_imputer = SimpleImputer(strategy="constant", fill_value="missing")
+    else:
+        categorical_imputer = SimpleImputer(strategy="most_frequent")
     categorical_pipeline = make_pipeline(
-        SimpleImputer(strategy="constant", fill_value="missing"),
+        categorical_imputer,
         OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=20),
     )
     return ColumnTransformer(
