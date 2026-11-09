@@ -11,3 +11,7 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# Submission (built by scripts/package_submission.py; reflections are private)
+submission/
+reflections/
