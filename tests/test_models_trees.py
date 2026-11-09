@@ -1,36 +1,37 @@
 """Unit tests for tree-based model specifications in src/models/trees.py."""
 
 import numpy as np
-from sklearn.model_selection import ParameterGrid
+import pandas as pd
+from sklearn.model_selection import GridSearchCV, ParameterGrid
 from sklearn.preprocessing import StandardScaler
 
 from src.contracts import validate_spec
 from src.models.trees import get_specs
 
 
-def _get_rf_spec():
+def _get_spec_by_name(name: str):
     specs = {spec.name: spec for spec in get_specs()}
-    assert "random_forest" in specs
-    return specs["random_forest"]
+    assert name in specs
+    return specs[name]
 
 
-def test_random_forest_contract():
-    spec = _get_rf_spec()
-    assert spec.name == "random_forest"
-    assert spec.family == "non-linear"
-    assert spec.score_method == "predict_proba"
-    assert spec.fit_params is None
-    validate_spec(spec)
+def test_trees_contract():
+    specs = get_specs()
+    assert sorted(spec.name for spec in specs) == ["gradient_boosting", "random_forest"]
+    for spec in specs:
+        assert spec.family == "non-linear"
+        assert spec.score_method == "predict_proba"
+        validate_spec(spec)
 
 
 def test_random_forest_step_names():
-    spec = _get_rf_spec()
+    spec = _get_spec_by_name("random_forest")
     pipeline = spec.build_pipeline()
     assert list(pipeline.named_steps) == ["prep", "clf"]
 
 
 def test_random_forest_no_scaling():
-    spec = _get_rf_spec()
+    spec = _get_spec_by_name("random_forest")
     prep = spec.build_pipeline().named_steps["prep"]
     for _, transformer, _ in prep.transformers:
         if hasattr(transformer, "steps"):
@@ -41,13 +42,13 @@ def test_random_forest_no_scaling():
 
 
 def test_random_forest_class_weights():
-    spec = _get_rf_spec()
+    spec = _get_spec_by_name("random_forest")
     clf = spec.build_pipeline().named_steps["clf"]
     assert clf.class_weight == "balanced"
 
 
 def test_random_forest_grid_sizes():
-    spec = _get_rf_spec()
+    spec = _get_spec_by_name("random_forest")
     assert len(ParameterGrid(spec.param_grid)) == 9
     assert spec.fast_param_grid is not None
     assert len(ParameterGrid(spec.fast_param_grid)) == 1
@@ -55,7 +56,7 @@ def test_random_forest_grid_sizes():
 
 def test_random_forest_deterministic(wildfire_sample):
     X, y = wildfire_sample
-    spec = _get_rf_spec()
+    spec = _get_spec_by_name("random_forest")
 
     pipe1 = spec.build_pipeline()
     pipe2 = spec.build_pipeline()
@@ -66,3 +67,48 @@ def test_random_forest_deterministic(wildfire_sample):
     proba1 = pipe1.predict_proba(X)
     proba2 = pipe2.predict_proba(X)
     assert np.allclose(proba1, proba2)
+
+
+def test_gradient_boosting_weights():
+    spec = _get_spec_by_name("gradient_boosting")
+    assert spec.fit_params is not None
+    params = spec.fit_params(pd.Series([0, 0, 0, 1]))
+    assert list(params.keys()) == ["clf__sample_weight"]
+    expected = np.array([2.0 / 3.0, 2.0 / 3.0, 2.0 / 3.0, 2.0])
+    assert np.allclose(params["clf__sample_weight"], expected, atol=1e-4)
+
+
+def test_gradient_boosting_weights_change_model(wildfire_sample):
+    X, y = wildfire_sample
+    spec = _get_spec_by_name("gradient_boosting")
+    assert spec.fit_params is not None
+
+    pipe_unweighted = spec.build_pipeline()
+    pipe_weighted = spec.build_pipeline()
+
+    pipe_unweighted.fit(X, y)
+    pipe_weighted.fit(X, y, **spec.fit_params(y))
+
+    mean_unweighted = pipe_unweighted.predict_proba(X)[:, 1].mean()
+    mean_weighted = pipe_weighted.predict_proba(X)[:, 1].mean()
+    assert mean_weighted > mean_unweighted
+
+
+def test_gradient_boosting_routed_through_search(wildfire_sample):
+    X, y = wildfire_sample
+    spec = _get_spec_by_name("gradient_boosting")
+    assert spec.fit_params is not None
+    assert spec.fast_param_grid is not None
+
+    search = GridSearchCV(spec.build_pipeline(), spec.fast_param_grid, cv=3)
+    search.fit(X, y, **spec.fit_params(y))
+
+    expected_best = {k: v[0] for k, v in spec.fast_param_grid.items()}
+    assert search.best_params_ == expected_best
+
+
+def test_gradient_boosting_grid_sizes():
+    spec = _get_spec_by_name("gradient_boosting")
+    assert len(ParameterGrid(spec.param_grid)) == 8
+    assert spec.fast_param_grid is not None
+    assert len(ParameterGrid(spec.fast_param_grid)) == 1
