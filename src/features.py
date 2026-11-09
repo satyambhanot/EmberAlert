@@ -61,11 +61,33 @@ LEAKAGE_COLUMNS = {
     "FIRST_EX_SIZE_PERIMETER": "status update after assessment",
 }
 
-# Columns that are not leakage but are still left out, with the reason for each.
+# The 18 raw columns that feed build_features().
+# FIRE_NUMBER: identifier, only its first letter (forest area) is used.
+# GENERAL_CAUSE: the final cause may be revised after investigation, so only Lightning vs Human/other is used.
+USED_RAW_COLUMNS = [
+    "FIRE_NUMBER",
+    "GENERAL_CAUSE",
+    "FIRE_ORIGIN",
+    "DETECTION_AGENT_TYPE",
+    "FUEL_TYPE",
+    "WEATHER_CONDITIONS_OVER_FIRE",
+    "FIRE_TYPE",
+    "FIRE_POSITION_ON_SLOPE",
+    "WIND_DIRECTION",
+    "REPORTED_DATE",
+    "ASSESSMENT_DATETIME",
+    "FIRE_SPREAD_RATE",
+    "TEMPERATURE",
+    "RELATIVE_HUMIDITY",
+    "WIND_SPEED",
+    "LATITUDE",
+    "LONGITUDE",
+    "ASSESSMENT_HECTARES",
+]
+
+# Columns that are not leakage and not used either, with the reason for each.
 UNUSED_COLUMNS = {
     "YEAR": "kept out of the features; useful for a time-based train/test check",
-    "FIRE_NUMBER": "identifier; only its first letter (forest area) is used",
-    "GENERAL_CAUSE": "final cause may be revised after investigation; only Lightning vs Human/other is used",
     "FIRE_START_DATE": "often an estimate revised later",
     "DISCOVERED_DATE": "21% missing; REPORTED_DATE is used instead",
     "DISCOVERED_SIZE": "99% missing",
