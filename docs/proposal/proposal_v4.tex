@@ -1,0 +1,121 @@
+% ENSF 611 Project Proposal - Group 12 (Ember Alert), v4 (to the point)
+% Build: tectonic proposal.tex   (or: pdflatex proposal.tex)
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\setlist{nosep, leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\col}[1]{{\scriptsize\texttt{#1}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Ember Alert: Predicting Which New Wildfires Will Become Large\par}
+  \vspace{3pt}
+  {\normalsize ENSF 611 Project Proposal \textbullet\ Group 12 \textbullet\ Instructor: Maan Khedr \textbullet\
+  University of Calgary, Fall 2026\par}
+  \vspace{2pt}
+  {\small Iesrat Jahan (30304908), Md Jubayer Khan (30336019), Navjot Singh Shienh (30332849),\\
+  Nikita Williams (30143759), Satyam Bhanot (30336297)\par}
+\end{center}
+\vspace{-4pt}
+
+\section{Who: Proposed Client}
+The duty officer team at Alberta Wildfire (Government of Alberta, Forestry and Parks). After a responder does the
+initial assessment of a new wildfire, the duty officer decides whether it needs heavy resources like air tankers and
+extra crews, or whether the first crew can handle it. We want to build a model that supports that decision.
+
+\section{Why: Question Being Investigated}
+\textbf{Using only what is known at the initial assessment, can we predict whether a wildfire will become a large
+fire (final size class D or E, more than 40\,ha)?}
+
+The dataset's data dictionary groups fires into size classes A to E by final area burned. We label D and E as large
+(1) and A, B and C as small (0), because that is the natural break in the official scheme and leaves enough large
+fires to learn from. Only 932 of the 27,828 fires (3.3\%) are large, counted from the dataset's \code{SIZE\_CLASS}
+column. Missing a large fire is very costly, while a false alarm ties up crews needed elsewhere. Accuracy would be
+misleading (always predicting ``small'' is right 96.7\% of the time), so we focus on precision and recall for large
+fires.
+
+\section{How: Plan of Attack}
+\begin{enumerate}
+  \item \textbf{Remove leakage.} Many columns are filled in \emph{after} the assessment (suppression actions, status
+        updates, causes found by later investigation), so a real duty officer would not have them yet. We drop these columns,
+        along with the final-size columns the target is made from.
+  \item \textbf{Build features} from what is known at the assessment (weather, fuel type, location, report time,
+        fire size at assessment) and \textbf{split} the data 80/20 into training and test sets, keeping the same share
+        of large fires in both (stratified).
+  \item \textbf{Set baselines:} a \code{DummyClassifier} (the floor) and a logistic regression that uses only the fire
+        size at assessment (the real bar to beat).
+  \item \textbf{Tune six models} with \code{GridSearchCV} and 5-fold cross-validation, each inside its own
+        \code{Pipeline} so preprocessing never sees validation data.
+  \item \textbf{Choose an alert cutoff.} We flag about the top 10\% of fires by score (our assumption for what crews
+        can follow up). The cutoff is set on training data only, then applied to the test set once.
+\end{enumerate}
+\textbf{Success criteria.} The best model beats both baselines on average precision, and finds more large fires than
+the size-only baseline among the 10\% of fires it scores highest. If time allows, we will also retrain on 2006--2021
+and test on 2022--2025 to check how well it holds up over time.
+
+\section{What: Dataset, Models, Framework, Components}
+\textbf{Dataset:} \emph{Historical wildfire data: 2006 to 2025}, Government of Alberta, Forestry and Parks.\\
+\url{https://open.alberta.ca/opendata/a221e7a0-4f46-4be7-9c5a-e29de9a3447e}\\
+27,828 fires (one per row), 50 columns, released under the Open Government Licence -- Alberta. The target is
+\code{large\_fire} = 1 if the final size class is D or E, and 0 for A, B or C. We use 10 categorical features (e.g.\ fuel
+type, weather) and 9 numeric ones (e.g.\ temperature, wind speed).
+
+\Needspace{10\baselineskip}
+\textbf{Models:} two linear and four non-linear classifiers, compared against the two baselines.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Type} & \textbf{Model} & \textbf{Main hyperparameters} \\
+  \midrule
+  Linear     & Logistic Regression                  & \code{C}, \code{class\_weight} \\
+  Linear     & Linear SVC                           & \code{C}, \code{class\_weight} \\
+  Non-linear & Random Forest (bagging)              & \code{n\_estimators}, \code{max\_depth}, \code{min\_samples\_leaf} \\
+  Non-linear & Gradient Boosting (boosting)         & \code{n\_estimators}, \code{learning\_rate}, \code{max\_depth} \\
+  Non-linear & SVC with RBF kernel (kernel)         & \code{C}, \code{gamma} \\
+  Non-linear & k-Nearest Neighbours (distance)      & \code{n\_neighbors}, \code{weights} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Framework:} Load the data $\rightarrow$ remove leakage columns $\rightarrow$ build features $\rightarrow$
+split train/test $\rightarrow$ preprocess (fill gaps, encode, scale) $\rightarrow$ tune hyperparameters
+$\rightarrow$ choose the alert cutoff $\rightarrow$ evaluate on the test set $\rightarrow$ visualize.
+
+\textbf{Components:}
+\begin{itemize}
+  \item \emph{Missing values:} median for numeric gaps and a separate ``missing'' category for categorical gaps. We
+        keep these fires because the model must also handle new fires with gaps.
+  \item \emph{Encoding and scaling:} \code{OneHotEncoder} for text categories; \code{StandardScaler} for the models
+        that use distances (Logistic Regression, both SVMs, k-NN), not for trees; fire size is log-transformed
+        because it is very skewed.
+  \item \emph{Class imbalance:} \code{class\_weight="balanced"} for Logistic Regression, both SVMs and Random Forest;
+        balanced sample weights for Gradient Boosting. k-NN has no such option, which we will note in the comparison.
+  \item \emph{Tuning and evaluation:} \code{GridSearchCV} with \code{StratifiedKFold}. Metrics: average precision,
+        ROC-AUC, precision, recall, F1, and recall among the top 10\% of fires.
+  \item \emph{Visualization:} precision--recall and ROC curves, a comparison table, confusion matrices and feature
+        importances (matplotlib, seaborn).
+\end{itemize}
+\end{document}

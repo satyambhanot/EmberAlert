@@ -1,0 +1,21 @@
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+extend-exclude = ["*.ipynb", "docs/project-plan"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "D", "RUF"]
+ignore = ["D203", "D213", "D104"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "integration: slow test that uses the full dataset (deselect with -m 'not integration')",
+]

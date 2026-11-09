@@ -1,0 +1,125 @@
+% ENSF 611 Project Proposal - Group 12 (Ember Alert), v5 (flexible proposal)
+% Build: tectonic proposal.tex   (or: pdflatex proposal.tex)
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\setlist{nosep, leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\col}[1]{{\scriptsize\texttt{#1}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Ember Alert: Predicting Which New Wildfires Will Become Large\par}
+  \vspace{3pt}
+  {\normalsize ENSF 611 Project Proposal \textbullet\ Group 12 \textbullet\ Instructor: Maan Khedr \textbullet\
+  University of Calgary, Fall 2026\par}
+  \vspace{2pt}
+  {\small Iesrat Jahan (30304908), Md Jubayer Khan (30336019), Navjot Singh Shienh (30332849),\\
+  Nikita Williams (30143759), Satyam Bhanot (30336297)\par}
+\end{center}
+\vspace{-4pt}
+
+\section{Who: Proposed Client}
+The duty officer team at Alberta Wildfire (Government of Alberta, Forestry and Parks). After a responder makes the
+initial assessment of a new wildfire, the duty officer decides whether it needs heavy resources such as air tankers
+and extra crews, or whether the first crew can handle it. We propose a model that could support that decision.
+
+\section{Why: Question Being Investigated}
+\textbf{Using only what is known at the initial assessment, can we predict whether a wildfire will become a large
+fire (final size class D or E, more than 40\,ha)?}
+
+The dataset's data dictionary groups fires into size classes A to E by final area burned. We plan to treat D and E (above
+40\,ha) as \emph{large} and A, B and C as \emph{small}. This is the dictionary's boundary between the smaller classes
+and the two largest ones, and the large fires account for almost all of the area burned (over 99\%, from the dataset's
+final-size column), so they are the ones that matter most. We may revisit the cutoff if the data suggests a better one.
+Only about 3\% of fires are large, so accuracy alone would be misleading: a model that always predicts ``small'' would look very
+accurate while catching nothing. Missing a large fire is costly, while a false alarm ties up crews needed elsewhere,
+so we intend to focus on how well each model finds large fires and how many false alarms it raises.
+
+\section{How: Plan of Attack}
+This is a proposal made before implementation, so the steps below describe our intent and may be refined as we learn
+more about the data. Any deviation will be explained in our final presentation.
+\begin{enumerate}
+  \item \textbf{Explore and prepare the data.} We will study the data dictionary and remove columns that are only
+        recorded \emph{after} the initial assessment (such as suppression actions and later investigation results),
+        since a real duty officer would not have them yet. We will then handle missing values, encode categories and
+        scale numbers where a model needs it, all inside a scikit-learn \code{Pipeline} so that cross-validation folds
+        never leak preprocessing information.
+  \item \textbf{Split the data} into training and test sets, keeping the share of large fires similar in both. The
+        test set will only be used at the end.
+  \item \textbf{Set simple baselines} (for example, a model that only uses the fire size at assessment) so that we can
+        tell whether the machine learning models add real value.
+  \item \textbf{Compare several models} (listed below), tuning each with cross-validation on the training set, and pick the best by average precision and by
+        recall at the alert budget (the share of fires crews could follow up).
+  \item \textbf{Evaluate and interpret} the models with metrics suited to imbalanced data, choose an alert cutoff that
+        reflects what crews could realistically follow up, and discuss whether the results are good enough for the
+        client.
+\end{enumerate}
+\textbf{Success criteria.} The best model should beat the baselines on average precision and should find a clearly
+higher share of large fires than the size-only baseline when it flags only a limited share of fires (we are thinking
+of about 1 in 10, in line with what crews could follow up). As a first target, we would like the best model to find at least about 80\% of large fires among the 10\% of fires
+it scores highest. We will refine this, and set a limit on false alarms, once we have seen how the baselines perform.
+
+\section{What: Dataset, Models, Framework, Components}
+\textbf{Dataset:} \emph{Historical wildfire data: 2006 to 2025}, Government of Alberta, Forestry and Parks.\\
+\url{https://open.alberta.ca/opendata/a221e7a0-4f46-4be7-9c5a-e29de9a3447e} (the data dictionary is on the same page)\\
+One row per fire (about 28,000 fires, 50 columns), released under the Open Government Licence -- Alberta. The target
+will be a yes/no label for ``large'' (size class D or E). The predictors will be columns the data dictionary says
+are recorded at the initial assessment, such as weather, fuel type, location and report time.
+
+\Needspace{9\baselineskip}
+\textbf{Models:} we intend to compare five classifiers, one linear and four non-linear, together with the baselines.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Type} & \textbf{Model} & \textbf{Hyperparameters to explore} \\
+  \midrule
+  Linear     & Logistic Regression               & regularization strength \\
+  Non-linear & Random Forest (bagging)           & number and depth of trees \\
+  Non-linear & Gradient Boosting (boosting)      & number of trees, learning rate \\
+  Non-linear & SVC with RBF kernel (kernel)      & regularization strength, kernel width \\
+  Non-linear & k-Nearest Neighbours (distance)   & number of neighbours, weighting \\
+  \bottomrule
+\end{tabular}
+\end{center}
+These cover four different families of non-linear models, so if one performs best we can discuss why. The exact
+settings will be chosen during tuning.
+
+\textbf{Framework:} Load the data $\rightarrow$ remove leakage columns $\rightarrow$ data splitting $\rightarrow$
+preprocessing pipeline (handle missing values, encode, scale) $\rightarrow$ hyperparameter tuning $\rightarrow$ model
+implementation $\rightarrow$ validation $\rightarrow$ visualization.
+
+\textbf{Components:}
+\begin{itemize}
+  \item \emph{Preprocessing:} missing-value handling, categorical encoding and feature scaling, done inside a \code{Pipeline} so they
+        are learned from training data only.
+  \item \emph{Class imbalance:} we expect to use methods such as class weighting and will compare options if needed.
+  \item \emph{Hyperparameter tuning:} cross-validated grid search (scikit-learn \code{GridSearchCV}).
+  \item \emph{Evaluation:} metrics suited to rare events, such as average precision, recall at the alert budget, precision, F1
+        and precision--recall curves, compared against the baselines.
+  \item \emph{Visualization:} model comparison table, precision--recall and ROC curves, confusion matrices and feature
+        importances (e.g.\ permutation importance for the best model), using Python, pandas, scikit-learn, matplotlib and seaborn.
+\end{itemize}
+\end{document}

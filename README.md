@@ -38,6 +38,24 @@ We compare two linear and four non-linear classifiers against simple baselines, 
 
 The code was tested with pandas 2.0–3.1 and scikit-learn 1.3–1.9.
 
+## Contributing
+
+Install the development tools once, then run the three checks before every pull request:
+
+```bash
+pip install -r requirements-dev.txt
+ruff check .
+ruff format .
+pytest -q
+```
+
+- One issue is one branch and one pull request. Branch name: `ws2/WS2-03-metrics` (workstream, issue ID, short topic).
+- The pull request title starts with the issue ID and the body contains `Closes #<issue number>`. We squash merge.
+- Nobody edits a file owned by someone else; the ownership table and the shared interfaces are in the pinned
+  GitHub issue "[CONV-00]".
+- Unit tests use the `wildfire_sample` fixture (3,000 rows). Tests that need the full data carry
+  `@pytest.mark.integration` and are skipped by CI.
+
 ## Data
 
 Government of Alberta, Forestry and Parks. *Historical wildfire data: 2006 to 2025*, published under the Open Government Licence – Alberta.
