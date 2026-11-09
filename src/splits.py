@@ -5,9 +5,10 @@ imports it from here, so all models see exactly the same rows and the same folds
 
 Typical use::
 
-    from src.splits import make_cv, stratified_split
+    from src.splits import chronological_split, make_cv, stratified_split
     X_train, X_test, y_train, y_test = stratified_split(X, y)
     cv = make_cv()
+    train_mask, test_mask = chronological_split(raw)  # newer seasons as the test set
 """
 
 from sklearn.model_selection import StratifiedKFold, train_test_split
@@ -15,6 +16,7 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 RANDOM_STATE = 0
 TEST_SIZE = 0.2
 N_SPLITS = 5
+LAST_TRAIN_YEAR = 2021
 
 
 def stratified_split(X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE):
@@ -46,3 +48,21 @@ def make_cv(n_splits=N_SPLITS, random_state=RANDOM_STATE):
         A shuffled ``StratifiedKFold`` with ``n_splits`` folds.
     """
     return StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
+
+
+def chronological_split(raw, last_train_year=LAST_TRAIN_YEAR):
+    """Split the fires by year, so the test set holds only seasons newer than every training fire.
+
+    Big fire seasons cluster in time, so a random split can put the same season in both sets. With the default
+    ``last_train_year`` of 2021 the training fires are 2006 to 2021 and the test fires are 2022 to 2025. The masks
+    line up with the rows of ``raw`` (and therefore of ``build_features(raw)`` and ``make_target(raw)``).
+
+    Args:
+        raw: DataFrame from ``load_raw_data`` with a ``YEAR`` column.
+        last_train_year: Last year that belongs to the training set.
+
+    Returns:
+        Tuple ``(train, test)`` of boolean Series, exactly one of which is True for every row.
+    """
+    train = raw["YEAR"] <= last_train_year
+    return train, ~train

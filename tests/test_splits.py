@@ -3,7 +3,7 @@ import pytest
 from sklearn.model_selection import StratifiedKFold
 
 from src.features import build_features, make_target
-from src.splits import make_cv, stratified_split
+from src.splits import chronological_split, make_cv, stratified_split
 
 
 @pytest.fixture(scope="module")
@@ -48,3 +48,24 @@ def test_every_validation_fold_has_20_large_fires(wildfire_sample):
     X, y = wildfire_sample
     for _, val_idx in make_cv().split(X, y):
         assert int(y.iloc[val_idx].sum()) == 20
+
+
+@pytest.mark.integration
+def test_chronological_split_sizes(raw_full):
+    train, test = chronological_split(raw_full)
+    y = make_target(raw_full)
+    assert (int(train.sum()), int(y[train].sum())) == (22913, 627)
+    assert (int(test.sum()), int(y[test].sum())) == (4915, 305)
+
+
+def test_chronological_split_is_ordered_and_disjoint(raw_full):
+    train, test = chronological_split(raw_full)
+    assert raw_full.loc[train, "YEAR"].max() == 2021
+    assert raw_full.loc[test, "YEAR"].min() == 2022
+    assert not (train & test).any()
+    assert (train | test).all()
+
+
+def test_chronological_split_respects_the_cutoff_argument(raw_full):
+    train, _ = chronological_split(raw_full, last_train_year=2015)
+    assert raw_full.loc[train, "YEAR"].max() == 2015
