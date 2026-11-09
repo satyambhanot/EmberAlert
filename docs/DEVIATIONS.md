@@ -25,3 +25,10 @@ simplest option and carries no leakage risk. Otherwise keep the safest variant t
 **Decision.** Remove `cause_group`. Removing it changed the average precision by 0.000 (logistic regression) and 0.003
 (gradient boosting), both below 0.01, so the rule says remove it. `build_features` then returns 18 features (9
 categorical, 9 numeric) instead of 19.
+
+## Chronological split (extra check)
+
+Proposal v5 only describes a random stratified 80/20 split. Big fire seasons cluster in time, so a random split can
+put the same season in both the training and the test set. `chronological_split` in `src/splits.py` offers a second
+view: train on fires from 2006 to 2021 (22,913 fires, 627 large) and test on 2022 to 2025 (4,915 fires, 305 large). It
+is an additional robustness check on the final models, not a replacement for the main split.
