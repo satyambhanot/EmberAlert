@@ -1,5 +1,7 @@
 """Linear model specifications."""
 
+import numpy as np
+import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
@@ -30,3 +32,30 @@ def get_specs() -> list[ModelSpec]:
             fit_params=None,
         ),
     ]
+
+
+def explain_logreg(fitted: Pipeline, top_n: int = 15) -> pd.DataFrame:
+    """Return the largest logistic regression coefficients and their odds ratios.
+
+    Numeric inputs are standardised, so their coefficients are comparable.
+
+    Args:
+        fitted: Fitted logistic regression pipeline.
+        top_n: Maximum number of coefficients to return.
+
+    Returns:
+        DataFrame with feature names, coefficients and odds ratios, ordered by
+        absolute coefficient size in descending order.
+    """
+    feature_names = fitted.named_steps["prep"].get_feature_names_out()
+    feature_names = [name.removeprefix("num__").removeprefix("cat__") for name in feature_names]
+    coefficients = fitted.named_steps["clf"].coef_[0]
+    table = pd.DataFrame(
+        {
+            "feature": feature_names,
+            "coefficient": coefficients,
+            "odds_ratio": np.exp(coefficients),
+        }
+    )
+    order = table["coefficient"].abs().sort_values(ascending=False).index
+    return table.reindex(order).head(top_n).reset_index(drop=True)

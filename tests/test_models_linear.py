@@ -1,9 +1,11 @@
 import numpy as np
+import pandas as pd
+import pytest
 from sklearn.linear_model import LogisticRegression
 
 from src.contracts import validate_spec
-from src.features import NUMERIC_FEATURES
-from src.models.linear import get_specs
+from src.features import NUMERIC_FEATURES, build_features, make_target
+from src.models.linear import explain_logreg, get_specs
 
 
 def _logreg_spec():
@@ -59,3 +61,29 @@ def test_stronger_regularization_reduces_coefficient_norm(wildfire_sample):
         norms.append(np.linalg.norm(pipeline.named_steps["clf"].coef_))
 
     assert norms[0] < norms[1]
+
+
+def test_explain_logreg_returns_sorted_coefficients_and_odds_ratios(wildfire_sample):
+    X, y = wildfire_sample
+    fitted = _logreg_spec().build_pipeline().fit(X, y)
+
+    table = explain_logreg(fitted)
+
+    assert isinstance(table, pd.DataFrame)
+    assert len(table) == 15
+    assert list(table.columns) == ["feature", "coefficient", "odds_ratio"]
+    assert table["coefficient"].abs().is_monotonic_decreasing
+    np.testing.assert_allclose(table["odds_ratio"], np.exp(table["coefficient"]))
+    assert not table["feature"].str.startswith(("num__", "cat__")).any()
+
+
+@pytest.mark.integration
+def test_logreg_coefficient_directions_on_full_data(raw_full):
+    X, y = build_features(raw_full), make_target(raw_full)
+    fitted = _logreg_spec().build_pipeline().fit(X, y)
+    table = explain_logreg(fitted, top_n=len(fitted.named_steps["clf"].coef_[0]))
+    coefficients = table.set_index("feature")["coefficient"]
+
+    assert coefficients["relative_humidity"] < 0
+    assert coefficients["wind_speed_kmh"] > 0
+    assert coefficients["temperature_c"] > 0
