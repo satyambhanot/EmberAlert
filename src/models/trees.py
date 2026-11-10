@@ -9,6 +9,8 @@ Includes:
 - Overfitting validation curve (`tree_overfitting_curve`, `plot_overfitting_curve`) across tree depths.
 """
 
+from typing import Optional
+
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.figure import Figure
@@ -153,3 +155,29 @@ def plot_overfitting_curve(curve: pd.DataFrame) -> Figure:
     ax.grid(True, linestyle="--", alpha=0.4)
     fig.tight_layout()
     return fig
+
+
+def impurity_importance_table(fitted, top_n: Optional[int] = 15) -> pd.DataFrame:
+    """Return a sorted table of tree impurity feature importances from a fitted pipeline.
+
+    Note that impurity importance (mean decrease in Gini impurity) favours continuous
+    and high-cardinality features with many distinct values over low-cardinality features.
+
+    Args:
+        fitted: Fitted Pipeline with `"prep"` and `"clf"` steps.
+        top_n: Maximum number of top features to return, or `None` for all features.
+
+    Returns:
+        pd.DataFrame: Table with columns `feature` and `importance`, sorted descending.
+    """
+    raw_names = fitted.named_steps["prep"].get_feature_names_out()
+    clean_names = [name.removeprefix("num__").removeprefix("cat__") for name in raw_names]
+    importances = fitted.named_steps["clf"].feature_importances_
+    table = (
+        pd.DataFrame({"feature": clean_names, "importance": importances})
+        .sort_values("importance", ascending=False, kind="mergesort")
+        .reset_index(drop=True)
+    )
+    if top_n is not None:
+        return table.head(top_n).reset_index(drop=True)
+    return table
