@@ -12,7 +12,6 @@ It prints average precision and the share of large fires found among the 10% and
 import sys
 from pathlib import Path
 
-import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
@@ -21,16 +20,7 @@ from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.features import build_features, load_raw_data, make_target
-
-
-def recall_at_budget(y, score, budget):
-    """Share of large fires among the ``budget`` fraction of fires with the highest scores.
-
-    Ties are broken by row order, so exactly ``budget`` of the fires are flagged.
-    """
-    n_flag = round(budget * len(y))
-    order = np.argsort(-score, kind="stable")
-    return y.to_numpy()[order[:n_flag]].sum() / y.sum()
+from src.metrics import recall_at_budget
 
 
 def main():
