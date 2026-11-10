@@ -2,22 +2,51 @@ import numpy as np
 import pandas as pd
 import pytest
 from sklearn.linear_model import LogisticRegression
+from sklearn.svm import LinearSVC
 
 from src.contracts import validate_spec
 from src.features import NUMERIC_FEATURES, build_features, make_target
 from src.models.linear import explain_logreg, get_specs
 
 
-def test_get_specs_returns_valid_logistic_regression():
+def _get_spec_by_name(name):
+    specs = {spec.name: spec for spec in get_specs()}
+    assert name in specs
+    return specs[name]
+
+
+def test_get_specs_returns_valid_linear_models():
     specs = get_specs()
-    assert len(specs) == 1
-    assert specs[0].name == "logreg"
-    assert specs[0].family == "linear"
-    assert validate_spec(specs[0]) is None
+    assert [spec.name for spec in specs] == ["linear_svc", "logreg"]
+    assert all(spec.family == "linear" for spec in specs)
+    assert all(validate_spec(spec) is None for spec in specs)
+
+
+def test_linear_svc_settings_and_parameter_grids():
+    spec = _get_spec_by_name("linear_svc")
+    pipeline = spec.build_pipeline()
+
+    assert list(pipeline.named_steps) == ["prep", "clf"]
+    assert isinstance(pipeline.named_steps["clf"], LinearSVC)
+    assert pipeline.named_steps["clf"].class_weight == "balanced"
+    assert pipeline.named_steps["clf"].max_iter == 10000
+    assert spec.param_grid == {"clf__C": [0.01, 0.1, 1.0]}
+    assert spec.fast_param_grid == {"clf__C": [0.1]}
+    assert spec.score_method == "decision_function"
+
+
+def test_linear_svc_returns_decision_scores_without_probabilities(wildfire_sample):
+    X, y = wildfire_sample
+    pipeline = _get_spec_by_name("linear_svc").build_pipeline().fit(X, y)
+
+    scores = pipeline.decision_function(X.iloc[:10])
+
+    assert scores.shape == (10,)
+    assert not hasattr(pipeline, "predict_proba")
 
 
 def test_logistic_regression_settings():
-    spec = get_specs()[0]
+    spec = _get_spec_by_name("logreg")
     pipeline = spec.build_pipeline()
 
     assert list(pipeline.named_steps) == ["prep", "clf"]
@@ -29,7 +58,7 @@ def test_logistic_regression_settings():
 
 def test_preprocessor_scales_numeric_features(wildfire_sample):
     X, _ = wildfire_sample
-    preprocessor = get_specs()[0].build_pipeline().named_steps["prep"]
+    preprocessor = _get_spec_by_name("logreg").build_pipeline().named_steps["prep"]
     transformed = preprocessor.fit_transform(X)
     numeric = transformed[:, : len(NUMERIC_FEATURES)].toarray()
 
@@ -38,7 +67,7 @@ def test_preprocessor_scales_numeric_features(wildfire_sample):
 
 
 def test_parameter_grids():
-    spec = get_specs()[0]
+    spec = _get_spec_by_name("logreg")
 
     assert spec.param_grid == {"clf__C": [0.01, 0.1, 1.0, 10.0]}
     assert spec.fast_param_grid == {"clf__C": [0.1]}
@@ -50,7 +79,7 @@ def test_stronger_regularization_reduces_coefficient_norm(wildfire_sample):
     coefficients = []
 
     for C in (0.001, 10):
-        pipeline = get_specs()[0].build_pipeline().set_params(clf__C=C)
+        pipeline = _get_spec_by_name("logreg").build_pipeline().set_params(clf__C=C)
         pipeline.fit(X, y)
         coefficients.append(np.linalg.norm(pipeline.named_steps["clf"].coef_))
 
@@ -59,7 +88,7 @@ def test_stronger_regularization_reduces_coefficient_norm(wildfire_sample):
 
 def test_explain_logreg_returns_sorted_coefficients_and_odds_ratios(wildfire_sample):
     X, y = wildfire_sample
-    fitted = get_specs()[0].build_pipeline().fit(X, y)
+    fitted = _get_spec_by_name("logreg").build_pipeline().fit(X, y)
 
     table = explain_logreg(fitted)
 
@@ -74,7 +103,7 @@ def test_explain_logreg_returns_sorted_coefficients_and_odds_ratios(wildfire_sam
 @pytest.mark.integration
 def test_logreg_coefficient_directions_on_full_data(raw_full):
     X, y = build_features(raw_full), make_target(raw_full)
-    fitted = get_specs()[0].build_pipeline().fit(X, y)
+    fitted = _get_spec_by_name("logreg").build_pipeline().fit(X, y)
     table = explain_logreg(fitted, top_n=len(fitted.named_steps["clf"].coef_[0]))
     coefficients = table.set_index("feature")["coefficient"]
 

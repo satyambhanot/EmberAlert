@@ -1,0 +1,53 @@
+\section{Baselines and linear model}
+
+\subsection{Baselines}
+We use two baselines to answer different questions. The prior-only Dummy classifier predicts the training-set class
+prevalence for every fire. It is a floor for a model that has no ability to rank individual fires: with large fires
+rare, a high accuracy alone would not demonstrate that a model can identify fires needing attention. The
+size-only logistic model uses just the log of the initial assessment size. It tests whether a useful alert ranking
+can be obtained from a single operationally available measurement, and provides a more demanding comparison for
+models using the full set of assessment features. Both models use the same target and evaluation framework as the
+other candidates.
+
+\subsection{Logistic regression}
+We use Logistic Regression as the linear model because it is fast to fit and its signed coefficients give a
+direct, inspectable account of how features relate to predicted large-fire risk. Numeric inputs are standardised
+within the preprocessing pipeline, making their coefficients comparable across units. Fitting preprocessing
+inside the pipeline ensures scaling is learned on the training fold rather than from held-out data. We use
+balanced class weights to give the rare large-fire class greater influence during fitting; probabilities are not
+the decision threshold, since operational performance is evaluated at fixed alert budgets.
+
+The regularisation parameter \(C\) controls the inverse strength of the penalty: smaller values shrink
+coefficients more strongly, while larger values permit a more flexible fit. We compare \(C \in
+\{0.01, 0.1, 1, 10\}\) using the training-fold cross-validation procedure. The selected value and the
+coefficient table will be taken from the frozen fit in \texttt{results/best\_params.json} and the model's
+\texttt{explain\_logreg} output, respectively. As of this draft, the final tuning run
+(\href{https://github.com/satyambhanot/EmberAlert/issues/26}{issue 26}) has not been frozen, so neither
+the winning \(C\) nor the final coefficient magnitudes are available. The full-data directional check found a
+negative coefficient for relative humidity and positive coefficients for wind speed and temperature; these signs
+describe associations in this fitted model, not causal effects.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Feature} & \textbf{Coefficient direction in the full-data check} \\
+  \midrule
+  Relative humidity & Negative \\
+  Wind speed & Positive \\
+  Temperature & Positive \\
+  \bottomrule
+\end{tabular}
+\end{center}
+The ranked coefficient and odds-ratio table from \texttt{explain\_logreg} will be added from the selected,
+frozen model; this directional check does not imply that these are the three largest effects.
+
+\subsection{Results}
+The baseline check on the full dataset reported an out-of-fold average precision of \(0.505\) for the size-only
+model, with recall of \(74.4\%\) at a 10\% alert budget and \(59.1\%\) at a 5\% budget
+(\href{https://github.com/satyambhanot/EmberAlert/issues/37}{issue 37}). These are
+cross-validated baseline figures, not the held-out test results. The Dummy baseline and the tuned full-feature
+Logistic Regression must be compared using the final held-out metrics and intervals in
+\texttt{results/test\_metrics.csv}; that file is not present yet because the final run is pending. We will insert
+the frozen test metrics and intervals, along with the winning \(C\), before the Nov 23 report deadline rather than
+mix preliminary cross-validation results with held-out estimates.
