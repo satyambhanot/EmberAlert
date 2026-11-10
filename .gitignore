@@ -15,4 +15,3 @@ venv/
 # Submission (built by scripts/package_submission.py; reflections are private)
 submission/
 reflections/
-docs/report/build/
