@@ -7,21 +7,28 @@ ENSF 611 (Machine Learning for Software Engineers), Fall 2026, Group 12.
 **Client:** Alberta Wildfire duty officers.
 **Question:** When Alberta Wildfire first assesses a new wildfire, can we predict whether it will become a *large* fire (final size class D or E, more than 40 ha), so heavy resources can be committed early?
 
-We compare two linear and four non-linear classifiers against simple baselines, using only information available at the initial assessment.
+We compare one linear and four non-linear classifiers against two simple baselines, using only what is known at the initial assessment.
 
 ## Repository layout
 
 ```
 ├── wildfire_project.ipynb   # main notebook: run this
 ├── src/
-│   └── features.py          # data loading, target, leakage-safe features, shared preprocessing
-├── data/
-│   ├── fp-historical-wildfire-data-2006-2025.csv             # dataset (included)
-│   ├── fp-historical-wildfire-data-dictionary-2006-2025.pdf  # official column definitions
-│   └── README.md            # source, license, checksum
-├── figures/                 # plots saved by the notebook
-├── docs/                    # proposal, report, slides
-└── requirements.txt
+│   ├── features.py          # data loading, target, leakage-safe features, shared preprocessing
+│   ├── splits.py            # seeds, train/test split, cross-validation folds
+│   ├── contracts.py         # ModelSpec and ModelResult: what every model module provides
+│   ├── registry.py          # finds the model modules
+│   ├── models/              # baselines, linear, trees (one get_specs() per module)
+│   ├── metrics.py           # recall and precision at an alert budget, alert cutoff
+│   ├── stats.py             # bootstrap confidence intervals
+│   ├── importance.py        # permutation importance
+│   ├── reporting.py         # comparison table and success criteria
+│   └── eda.py               # exploration plots
+├── tests/                   # pytest tests
+├── scripts/                 # baseline check, cause_group audit, submission packaging
+├── data/                    # the dataset, its data dictionary, and where it comes from
+├── docs/                    # proposal, report, video plan, notes
+└── figures/                 # plots saved by the notebook
 ```
 
 ## How to run
@@ -69,8 +76,8 @@ https://open.alberta.ca/opendata/a221e7a0-4f46-4be7-9c5a-e29de9a3447e
 
 | Type | Models |
 |---|---|
-| Baselines | `DummyClassifier`; `LogisticRegression` on size at assessment only |
-| Linear | `LogisticRegression`, `LinearSVC` |
+| Baselines | `DummyClassifier`; `LogisticRegression` on the fire size at assessment only |
+| Linear | `LogisticRegression` |
 | Non-linear | `RandomForestClassifier`, `GradientBoostingClassifier`, `SVC` (RBF kernel), `KNeighborsClassifier` |
 
 ## References

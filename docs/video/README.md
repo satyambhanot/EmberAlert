@@ -1,89 +1,60 @@
-# Video Presentation Plan and Guidelines
+# Video plan
 
-This document defines the segment distribution, quality rules, recording deadlines, and script template for the Ember Alert group presentation video (ENSF 611 Project).
+The video is worth 18 of 50 marks and has to run between 7 and 10 minutes. We aim for 9:00, with all five of us
+speaking.
 
----
+## Segments
 
-## 1. Overview & Grading Context
+| Segment | Content | Length | Speaker |
+|---|---|---|---|
+| A | Problem and client: the decision at the first assessment, false alarms against missed large fires | 1:00 | Navjot |
+| B | Dataset and leakage: 2006 to 2025 data, target definition, the 22 columns dropped for timing | 1:30 | Satyam |
+| C | Pipeline, baselines and logistic regression | 1:30 | Jubayer |
+| D | Trees: Random Forest, Gradient Boosting, overfitting curve | 1:00 | Navjot |
+| E | SVC and k-NN: subset tuning, distance weighting, ties | 1:00 | Nikita |
+| F | Results: comparison table, curves, recall at a 10% budget, the proposal's success criteria | 1:30 | Iesrat |
+| G1 | Interpretation and impact: permutation importance, coefficients, what it means for a duty officer | 1:00 | Jubayer |
+| G2 | Deviations, limitations, wrap-up | 0:30 | Nikita |
 
-- **Weight:** 18 of 50 project marks (evaluated under Rubrics 3a through 3g).
-- **Duration Constraint:** Between **7:00 and 10:00** total length.
-- **Target Length:** Exactly **9:00** across 8 coordinated segments.
-- **Team Requirement:** All 5 group members must speak on camera/voiceover.
-- **Storage Rule:** Video files are large binary assets and **must never be committed to git**. Upload all recordings to the designated shared drive.
+## Rules
 
----
+1. One idea per slide.
+2. Every number comes from `results/` after the results freeze on Fri Nov 20. No prototype figures.
+3. Say what a figure shows before saying what it means.
+4. Do not read the slides word for word. Aim for about 130 to 145 words per minute (roughly 135 words for a 1:00
+   segment).
+5. Record at 1080p with a headset microphone in a quiet room. Leave 10 seconds of silence at the start of each file and
+   5 seconds at the end.
+6. Name files `seg_<letter>_<name>.mp4`, for example `seg_A_navjot.mp4`.
+7. Video files never go into git. Upload them to the shared drive folder (Navjot adds the link here once it exists).
 
-## 2. Segment Distribution Table
+## Deadlines
 
-| Segment | Topic / Content | Length | Speaker | Rubric Reference |
-|:---:|---|:---:|:---:|:---:|
-| **A** | **Problem & Client:** Decision point at initial assessment, operational risk, false alarms vs. missed large fires | 1:00 | **Navjot (WS4)** | 3a |
-| **B** | **Dataset & Leakage:** 2006–2025 Alberta wildfire data, target definition, 22 dropped leakage columns | 1:30 | **Satyam (WS1)** | 3b |
-| **C** | **Pipeline & Linear Models:** Feature preprocessing, Dummy and size-only baselines, Logistic Regression | 1:30 | **Jubayer (WS3)** | 3c |
-| **D** | **Tree Models:** Random Forest (bagging), Gradient Boosting (sample weights), overfitting curve across depths | 1:00 | **Navjot (WS4)** | 3c, 3e |
-| **E** | **Kernel & Distance Models:** RBF SVC (subset tuning), k-NN, distance weighting, tie-breaking | 1:00 | **Nikita (WS5)** | 3c |
-| **F** | **Results & Success Criteria:** Model comparison table, PR/ROC curves, recall at 10% budget, proposal success criteria | 1:30 | **Iesrat (WS2)** | 3d, 3e |
-| **G1** | **Interpretation & Impact:** Permutation feature importance, coefficient interpretation, operational deployment impact | 1:00 | **Jubayer (WS3)** | 3e, 3f |
-| **G2** | **Deviations, Limitations & Wrap-Up:** Chronological drift check, known limitations, client recommendations | 0:30 | **Nikita (WS5)** | 3g |
-| **Total** | | **9:00** | *(All 5 members)* | |
+| What | When |
+|---|---|
+| Script drafts, reviewed by the team for timing and numbers | Sun Nov 22 |
+| Raw recordings | Tue Nov 24, 23:59 |
+| Edit and export (#54) | Wed Nov 25 |
+| Upload and link check (#55) | Thu Nov 26 |
 
----
+## Script template
 
-## 3. Production Rules & Quality Standards
-
-1. **One Idea Per Slide:** Avoid cluttered slides. Each slide should convey a single clear message supported by a visual (chart, table, or diagram).
-2. **Numbers From Frozen Results:** Every reported metric (AP, ROC-AUC, recall@10%, counts) must come directly from `results/` generated after the **Friday, Nov 20 results freeze**. Never use approximate or prototype figures.
-3. **Describe Before Interpreting:** When showing a plot or table, state what the axes and curves represent before explaining the machine-learning takeaway.
-4. **Natural Delivery:** Do not read slides word for word. Use conversational, confident delivery matching your prepared script.
-5. **Technical Specifications:**
-   - **Resolution:** Full HD 1080p (1920 $\times$ 1080), 16:9 widescreen.
-   - **Audio:** Dedicated headset microphone or USB condenser microphone in a quiet room with minimal reverb. Avoid laptop built-in microphones.
-   - **Buffer:** Include a **10-second silent lead-in** and a **5-second tail** on every recording to ensure smooth cross-fades during final video assembly.
-6. **File Naming Convention:**
-   - Format: `seg_<letter>_<speaker>.mp4`
-   - Examples: `seg_A_navjot.mp4`, `seg_B_satyam.mp4`, `seg_C_jubayer.mp4`, `seg_D_navjot.mp4`
-7. **Target Pace:** ~130 to 145 spoken words per minute. (A 1:00 segment is roughly 130–140 words; a 1:30 segment is roughly 200–215 words).
-
----
-
-## 4. Deadlines & Storage Location
-
-- **Shared Drive Folder:** [Google Drive: EmberAlert_Video_Recordings](https://drive.google.com/) *(access restricted to group members)*
-- **Script Drafts Due:** **Sunday, Nov 22, 2026** (reviewed by the team for timing and number consistency)
-- **Raw Recordings Due:** **Tuesday, Nov 24, 2026 at 23:59**
-- **Video Editing & Final Export (Issue #54):** **Wednesday, Nov 25, 2026**
-- **Submission & Link Verification (Issue #55):** **Thursday, Nov 26, 2026**
-
----
-
-## 5. Segment Script Template
-
-All speakers must format their segment script in `docs/video/scripts/script_<letter>.md` using the following standard template:
+Write each script in `docs/video/script_<letter>.md`:
 
 ```markdown
-# Segment <Letter>: <Title>
-- **Speaker:** <Name>
-- **Target Duration:** <M:SS>
-- **Slide Count:** <Number of slides>
+# Segment <letter>: <title>
+- Speaker:
+- Target length:
+- Slides:
 
----
-
-## Slide 1: <Slide Title>
+## Slide 1: <title>
 
 ### What the viewer sees
-- Visual description: (e.g., Clean slide with Alberta map showing historical fire points; bulleted decision timeline).
-- Graphics / figures: (e.g., `figures/problem_timeline.png`).
+<what is on the slide, which figure files>
 
 ### What I say
-(Word-for-word spoken transcript for this slide).
+<the words, as spoken>
 
 ### Numbers used (with source file)
-- Metric 1: (e.g., 27,828 fires, 932 large (3.3%) from `src/features.py` / `results/comparison_table.csv`).
-- Metric 2: (e.g., 99.7% area burned from `scripts/baseline_check.py`).
-
----
-
-## Slide 2: <Slide Title>
-...
+- <number> (<file it comes from>)
 ```

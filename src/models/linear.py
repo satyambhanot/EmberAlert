@@ -10,12 +10,7 @@ from src.features import build_preprocessor
 
 
 def get_specs() -> list[ModelSpec]:
-    """Return the linear model specifications.
-
-    Logistic Regression is the one linear model in the proposal and the fair comparison for the non-linear models.
-    Numeric features are scaled, classes are balanced through ``class_weight`` and the regularisation strength ``C``
-    is tuned (a prototype run chose ``C=0.1``).
-    """
+    """Logistic regression: scaled inputs, balanced class weights, ``C`` tuned (a prototype run chose 0.1)."""
     return [
         ModelSpec(
             name="logreg",
@@ -35,17 +30,9 @@ def get_specs() -> list[ModelSpec]:
 
 
 def explain_logreg(fitted: Pipeline, top_n: int = 15) -> pd.DataFrame:
-    """Return the largest logistic regression coefficients and their odds ratios.
+    """Largest coefficients and odds ratios, sorted by absolute size.
 
-    Numeric inputs are standardised, so their coefficients are comparable.
-
-    Args:
-        fitted: Fitted logistic regression pipeline.
-        top_n: Maximum number of coefficients to return.
-
-    Returns:
-        DataFrame with feature names, coefficients and odds ratios, ordered by
-        absolute coefficient size in descending order.
+    Inputs are standardised, so the numeric coefficients are comparable.
     """
     feature_names = fitted.named_steps["prep"].get_feature_names_out()
     feature_names = [name.removeprefix("num__").removeprefix("cat__") for name in feature_names]

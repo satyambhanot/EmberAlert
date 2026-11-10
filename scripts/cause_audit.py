@@ -2,16 +2,11 @@
 
 Run from the repository root: ``python scripts/cause_audit.py``
 
-67 fires are labelled "Under Investigation" and 27% of them became large. A fire that is still being investigated is
-probably an important one, so this label may carry information that is not available at the initial assessment. The
-script scores two models with out-of-fold average precision (5 stratified folds, training rows only) on three
-versions of the features:
-
-(a) as now: "Under Investigation" is grouped with Human/other
-(b) "Under Investigation" kept as its own category
-(c) ``cause_group`` removed
-
-Decision rule: if removing ``cause_group`` changes both average precisions by less than 0.01, remove it.
+67 fires are labelled "Under Investigation" and 27% of them became large, so that label may carry information we do
+not have at the first assessment. The script compares out-of-fold average precision (5 folds, training rows only) of
+logistic regression and gradient boosting on three feature sets: (a) ``cause_group`` as it was, (b) "Under
+Investigation" as its own category, (c) ``cause_group`` removed. Rule: if removing it changes both scores by less than
+0.01, remove it.
 """
 
 import sys
@@ -33,10 +28,9 @@ THRESHOLD = 0.01
 
 
 def make_variants(raw):
-    """Return the three feature versions as a dict from variant name to feature DataFrame.
+    """Return the three feature sets by name.
 
-    ``build_features`` no longer contains ``cause_group`` (this audit is why), so variants (a) and (b) add the column
-    back here.
+    ``build_features`` no longer has ``cause_group`` (this audit is why), so (a) and (b) add it back here.
     """
     X = build_features(raw)
     lightning = raw["GENERAL_CAUSE"] == "Lightning"
@@ -51,7 +45,7 @@ def make_variants(raw):
 
 
 def _preprocessor(X, scale_numeric):
-    """Shared preprocessor; any column of ``X`` the template does not know (``cause_group``) is one-hot encoded."""
+    """Shared preprocessor, also one-hot encoding any column the template does not know (``cause_group``)."""
     template = build_preprocessor(scale_numeric=scale_numeric)
     known = {c for _, _, cols in template.transformers for c in cols}
     extra = [c for c in X.columns if c not in known]

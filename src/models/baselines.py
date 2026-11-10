@@ -11,11 +11,10 @@ from src.features import build_preprocessor
 
 
 def get_specs() -> list[ModelSpec]:
-    """Return prior and assessment-size-only baselines.
+    """The baselines.
 
-    The dummy model gives a minimum performance floor by predicting training
-    prevalence. The logistic model tests whether assessment size alone provides
-    useful signal beyond that floor.
+    ``dummy`` always predicts the training share of large fires and is the floor to beat. ``size_only_logreg`` only sees
+    the fire size at assessment and shows what the other features add.
     """
     return [
         ModelSpec(

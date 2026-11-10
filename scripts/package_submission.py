@@ -1,13 +1,13 @@
-"""Build the course submission zip, and refuse to build it if anything is missing.
+"""Build the submission zip, but only if nothing is missing.
 
 Run from the repository root: ``python scripts/package_submission.py``
 
-The handout gives a grade of zero to a submission without every member's reflection and the combined group PDF, so
-this script checks first and only then builds ``submission/EmberAlert_Group12.zip`` containing:
+A submission without every member's reflection or the group report gets zero, so the script checks first and then
+writes ``submission/EmberAlert_Group12.zip`` with:
 
-* ``report/Group12_report.pdf``: copied from ``docs/report/build/Group12_report.pdf``
-* ``reflections/<UCID>_reflection.pdf``: one per member, read from the git-ignored folder ``reflections/``
-* ``code/``: the repository exactly as committed on ``HEAD`` (``git archive``), so the dataset is inside
+* ``report/Group12_report.pdf``, copied from ``docs/report/build/``
+* ``reflections/<UCID>_reflection.pdf`` for each member, from the git-ignored ``reflections/`` folder
+* ``code/``, the repository as committed on ``HEAD`` (``git archive``), dataset included
 """
 
 import io
@@ -24,7 +24,7 @@ OUTPUT = Path("submission/EmberAlert_Group12.zip")
 
 
 def _git(root, *args):
-    """Run a git command in ``root`` and return its stdout as bytes (raises CalledProcessError on failure)."""
+    """Run git in ``root`` and return its stdout as bytes."""
     return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True).stdout
 
 
@@ -34,14 +34,7 @@ def _reflection_path(root, ucid):
 
 
 def check_inputs(root):
-    """List everything that would make the submission incomplete.
-
-    Args:
-        root: Repository root.
-
-    Returns:
-        A list of human-readable problems; an empty list means the zip can be built.
-    """
+    """Return the problems that would make the submission incomplete (an empty list means it is fine)."""
     root = Path(root)
     problems = []
 
@@ -74,15 +67,7 @@ def uncommitted_changes(root):
 
 
 def build_zip(root, out):
-    """Write the submission zip.
-
-    Args:
-        root: Repository root.
-        out: Path of the zip to create (parent folders are created).
-
-    Returns:
-        The path of the zip as a ``Path``.
-    """
+    """Write the zip to ``out`` and return its path."""
     root, out = Path(root), Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -98,7 +83,7 @@ def build_zip(root, out):
 
 
 def main(root=REPO_ROOT):
-    """Check the inputs, then build the zip. Exit with code 1 and print the problems if anything is missing."""
+    """Build the zip, or print the problems and exit with code 1."""
     root = Path(root)
     problems = check_inputs(root)
     if problems:

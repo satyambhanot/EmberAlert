@@ -1,12 +1,8 @@
-"""Tree-based non-linear model specifications and diagnostics for wildfire size prediction.
+"""Random Forest and Gradient Boosting specs, plus the tree diagnostics.
 
-Includes:
-- Random Forest (`random_forest`): bagging ensemble of 300 trees with `class_weight="balanced"`.
-- Gradient Boosting (`gradient_boosting`): boosting ensemble of shallow decision trees using
-  per-row balanced sample weights (`compute_sample_weight("balanced", y)`). Full 8-combination
-  5-fold cross-validation tuning on the 22,262-row training split measured 203.6 s with
-  `n_jobs=1` (`refit=False`) and 38.5 s with `n_jobs=-1` (best CV AP = 0.6255).
-- Overfitting validation curve (`tree_overfitting_curve`, `plot_overfitting_curve`) across tree depths.
+Gradient Boosting has no ``class_weight``, so it uses balanced sample weights. Tuning its 8-combination grid with
+5-fold cross-validation on the 22,262-row training split took 203.6 s on one core and 38.5 s on all cores (best CV AP
+0.6255).
 """
 
 from typing import Optional
@@ -24,11 +20,7 @@ from src.features import build_preprocessor
 
 
 def _random_forest_spec() -> ModelSpec:
-    """Create the Random Forest model specification.
-
-    Returns:
-        ModelSpec: Specification for the class-weighted Random Forest classifier.
-    """
+    """Random Forest with balanced class weights."""
     return ModelSpec(
         name="random_forest",
         family="non-linear",
@@ -60,11 +52,7 @@ def _random_forest_spec() -> ModelSpec:
 
 
 def _gradient_boosting_spec() -> ModelSpec:
-    """Create the Gradient Boosting model specification with balanced sample weights.
-
-    Returns:
-        ModelSpec: Specification for the sample-weighted Gradient Boosting classifier.
-    """
+    """Gradient Boosting with balanced sample weights."""
     return ModelSpec(
         name="gradient_boosting",
         family="non-linear",
@@ -90,25 +78,14 @@ def _gradient_boosting_spec() -> ModelSpec:
 
 
 def get_specs() -> list[ModelSpec]:
-    """Return all tree-based model specifications.
-
-    Returns:
-        list[ModelSpec]: The configured Random Forest and Gradient Boosting specifications.
-    """
+    """Random Forest and Gradient Boosting."""
     return [_random_forest_spec(), _gradient_boosting_spec()]
 
 
 def tree_overfitting_curve(X, y, cv, depths=(2, 4, 8, 12, None)) -> pd.DataFrame:
-    """Compute training and validation average precision across Random Forest tree depths.
+    """Mean train and validation average precision for each Random Forest ``max_depth``.
 
-    Args:
-        X: Feature DataFrame.
-        y: Binary target Series.
-        cv: Cross-validation splitter.
-        depths: Sequence of `max_depth` values to evaluate.
-
-    Returns:
-        pd.DataFrame: Table with columns `max_depth`, `train_ap`, and `val_ap`.
+    Columns: ``max_depth``, ``train_ap``, ``val_ap``.
     """
     depth_list = list(depths)
     pipeline = _random_forest_spec().build_pipeline()
@@ -131,15 +108,7 @@ def tree_overfitting_curve(X, y, cv, depths=(2, 4, 8, 12, None)) -> pd.DataFrame
 
 
 def plot_overfitting_curve(curve: pd.DataFrame) -> Figure:
-    """Plot training and validation average precision versus tree `max_depth`.
-
-    Args:
-        curve: DataFrame from `tree_overfitting_curve` with columns
-            `max_depth`, `train_ap`, and `val_ap`.
-
-    Returns:
-        Figure: Matplotlib figure containing the training and validation curves.
-    """
+    """Train and validation average precision against ``max_depth``; ``None`` is drawn as "None (unlimited)"."""
     labels = ["None (unlimited)" if (d is None or pd.isna(d)) else str(int(d)) for d in curve["max_depth"]]
     x_positions = list(range(len(labels)))
 
@@ -158,17 +127,9 @@ def plot_overfitting_curve(curve: pd.DataFrame) -> Figure:
 
 
 def impurity_importance_table(fitted, top_n: Optional[int] = 15) -> pd.DataFrame:
-    """Return a sorted table of tree impurity feature importances from a fitted pipeline.
+    """Impurity importances of a fitted forest, largest first (``top_n=None`` returns all).
 
-    Note that impurity importance (mean decrease in Gini impurity) favours continuous
-    and high-cardinality features with many distinct values over low-cardinality features.
-
-    Args:
-        fitted: Fitted Pipeline with `"prep"` and `"clf"` steps.
-        top_n: Maximum number of top features to return, or `None` for all features.
-
-    Returns:
-        pd.DataFrame: Table with columns `feature` and `importance`, sorted descending.
+    Impurity importance favours features with many distinct values, so prefer permutation importance.
     """
     raw_names = fitted.named_steps["prep"].get_feature_names_out()
     clean_names = [name.removeprefix("num__").removeprefix("cat__") for name in raw_names]
