@@ -1,44 +1,35 @@
-# Segment A: Problem and Client
-- **Speaker:** Navjot Singh Shienh (WS4)
-- **Target Duration:** 1:00 (allocated range: 0:50 to 1:10)
-- **Word Count:** 138 words (~1:00 at a natural speaking pace of 135 wpm)
-- **Recording File:** `seg_A_navjot.mp4` (Recording pending scheduled deck consistency pass, Nov 23–24)
-- **Slide Count:** 2 slides (Section A in shared deck)
-
----
+# Segment A: Problem and client
+- Speaker: Navjot Singh Shienh
+- Target length: 1:00 (138 words, ~60 s at 135 wpm)
+- Recording file: `seg_A_navjot.mp4` (pending slide check on Nov 23-24)
+- Slides: 2 (Section A in shared deck)
 
 ## Slide 1: The Initial Assessment Decision
 
 ### What the viewer sees
-- Visual of Alberta provincial wildfire management area map with an operational timeline diagram.
-- Flow diagram highlighting the single decision point:
-  `Report Received` $\rightarrow$ `Initial Assessment (On-Site)` $\rightarrow$ **`Critical Decision Point: Escalate Resources?`**
-- Callout definition box:
-  - **Client:** Duty Officer Team, Alberta Wildfire (Forestry and Parks)
-  - **Target ($y = 1$):** Large Wildfire — Final size class **D** ($40.1 - 200\text{ ha}$) or **E** ($> 200\text{ ha}$)
+- Simple timeline: fire reported -> crew does initial assessment -> duty officer decides whether to commit heavy resources.
+- Definition box:
+  - Client: Duty Officer Team, Alberta Wildfire (Forestry and Parks)
+  - Target (`large_fire = 1`): final size class D (40.1 to 200 ha) or E (over 200 ha)
 
 ### What I say
 > "When a wildfire starts in Alberta, duty officers must make a quick decision right after the ground crew's initial assessment: will this fire stay small, or will it escape and require heavy air tankers and extra crews?
 >
-> We built **Ember Alert** to predict whether an ignition will turn into a large wildfire—officially defined by Alberta Wildfire as size class D or E, exceeding 40 hectares."
+> We built **Ember Alert** to predict whether an ignition will turn into a large wildfire, officially defined by Alberta Wildfire as size class D or E, exceeding 40 hectares."
 
 ### Numbers used (with source file)
-- Final size class definition: Class D ($40.1 - 200\text{ ha}$) and Class E ($> 200\text{ ha}$) from `data/fp-historical-wildfire-data-dictionary-2006-2025.pdf` and `src/features.py` (`LARGE_SIZE_CLASSES = ["D", "E"]`).
+- Final size class D (40.1 to 200 ha) and E (over 200 ha): `data/fp-historical-wildfire-data-dictionary-2006-2025.pdf`, `src/features.py` (`LARGE_SIZE_CLASSES = ["D", "E"]`)
 
----
-
-## Slide 2: The 3.3% Dilemma & Why Accuracy Fails
+## Slide 2: Why Accuracy Fails on 3.3% Large Fires
 
 ### What the viewer sees
-- Side-by-side contrast graphic:
-  - Left: Donut chart showing **3.3%** large fires (932) vs. **96.7%** small fires (26,896).
-  - Right: Area burned bar chart showing **99.7%** of all burned area ($7.3\text{M ha}$) consumed by those 3.3% of fires.
-- Warning callout:
-  - *"Trivial Baseline Accuracy: 96.7% (Catches 0 large fires)"*
-  - Key focus: Precision, Recall, and Average Precision at a 10% operational alert budget.
+- Two charts comparing fire count vs area burned:
+  - Left: 932 large fires (3.3%) vs 26,896 small fires (96.7%) out of 27,828 total.
+  - Right: 99.7% of all burned area (7.3M ha) comes from those 3.3% of fires.
+- Callout: predicting "small" every time gives 96.7% accuracy (catches 0 large fires); focus on precision, recall, and average precision at a 10% alert budget.
 
 ### What I say
-> "Historical Alberta records show that only 3.3 percent of wildfires ever become large—yet those rare fires burn 99.7 percent of the 7.3 million hectares consumed statewide.
+> "Historical Alberta records show that only 3.3 percent of wildfires ever become large, yet those rare fires burn 99.7 percent of the 7.3 million hectares consumed statewide.
 >
 > Because of this severe class imbalance, accuracy is misleading: predicting 'small' for every single fire gets 96.7 percent accuracy while missing every single disaster. Ember Alert instead evaluates models by precision, recall, and detection rate under a realistic 10 percent alert budget."
 
