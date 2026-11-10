@@ -32,3 +32,9 @@ Proposal v5 only describes a random stratified 80/20 split. Big fire seasons clu
 put the same season in both the training and the test set. `chronological_split` in `src/splits.py` offers a second
 view: train on fires from 2006 to 2021 (22,913 fires, 627 large) and test on 2022 to 2025 (4,915 fires, 305 large). It
 is an additional robustness check on the final models, not a replacement for the main split.
+
+## Additional linear model
+
+| Date | What changed | Proposal v5 said | Why | Owner |
+|---|---|---|---|---|
+| 2026-11-10 | Added a balanced, scaled LinearSVC alongside Logistic Regression for comparison. | Use one linear model, Logistic Regression. | Check whether the choice of linear decision function changes model performance; this is an additional comparison, not a replacement for Logistic Regression. | Md Jubayer Khan |
