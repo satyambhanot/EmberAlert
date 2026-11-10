@@ -10,7 +10,7 @@ from sklearn.utils.class_weight import compute_sample_weight
 from src.contracts import ModelSpec
 from src.features import build_preprocessor
 from src.splits import make_cv
-from src.tuning import TunedModel, stratified_subsample, tune
+from src.tuning import TunedModel, fit_final, oof_scores, score, stratified_subsample, tune
 
 
 def _make_logreg_spec(**overrides):
@@ -156,3 +156,120 @@ def test_tuned_model_dataclass_is_frozen():
 
     with pytest.raises(FrozenInstanceError):
         model.best_cv_ap = 0.6
+
+
+def test_oof_scores_complete_and_predictive(wildfire_sample):
+    X, y = wildfire_sample
+    spec = _make_logreg_spec(param_grid={})
+    cv = make_cv(n_splits=5)
+    tuned = tune(spec, X, y, cv=cv, fast=False)
+
+    oof = oof_scores(tuned, X, y, cv=cv)
+
+    assert len(oof) == 3000
+    assert not np.isnan(oof).any()
+
+    from sklearn.metrics import average_precision_score
+
+    ap = average_precision_score(y, oof)
+    assert ap > 0.1
+
+
+def test_oof_scores_deterministic(wildfire_sample):
+    X, y = wildfire_sample
+    spec = _make_logreg_spec(param_grid={})
+    cv = make_cv(n_splits=3)
+    tuned = tune(spec, X, y, cv=cv, fast=False)
+
+    oof1 = oof_scores(tuned, X, y, cv=cv)
+    oof2 = oof_scores(tuned, X, y, cv=cv)
+
+    np.testing.assert_allclose(oof1, oof2)
+
+
+def test_oof_scores_per_fold_weights(wildfire_sample):
+    X, y = wildfire_sample
+    call_records = []
+
+    def fit_params_spy(y_target):
+        call_records.append(len(y_target))
+        return {"clf__sample_weight": compute_sample_weight("balanced", y_target)}
+
+    spec = _make_logreg_spec(param_grid={}, fit_params=fit_params_spy)
+    cv = make_cv(n_splits=5)
+    tuned = tune(spec, X, y, cv=cv, fast=False)
+
+    call_records.clear()
+    oof_scores(tuned, X, y, cv=cv)
+
+    assert len(call_records) == 5
+    for size in call_records:
+        assert 2390 <= size <= 2410
+
+
+def test_score_predict_proba_shape_and_range(wildfire_sample):
+    from sklearn.dummy import DummyClassifier
+
+    X, y = wildfire_sample
+    spec = ModelSpec(
+        name="dummy_test",
+        family="baseline",
+        build_pipeline=lambda: Pipeline(
+            [
+                ("prep", build_preprocessor(scale_numeric=False)),
+                ("clf", DummyClassifier(strategy="prior")),
+            ]
+        ),
+        param_grid={},
+        score_method="predict_proba",
+    )
+    pipeline = spec.build_pipeline()
+    pipeline.fit(X, y)
+
+    scores = score(spec, pipeline, X.iloc[:10])
+
+    assert isinstance(scores, np.ndarray)
+    assert scores.shape == (10,)
+    assert ((scores >= 0.0) & (scores <= 1.0)).all()
+
+
+def test_score_decision_function_shape(wildfire_sample):
+    from sklearn.svm import LinearSVC
+
+    X, y = wildfire_sample
+    spec = ModelSpec(
+        name="linear_svc_test",
+        family="linear",
+        build_pipeline=lambda: Pipeline(
+            [
+                ("prep", build_preprocessor(scale_numeric=True)),
+                ("clf", LinearSVC(max_iter=1000)),
+            ]
+        ),
+        param_grid={},
+        score_method="decision_function",
+    )
+    pipeline = spec.build_pipeline()
+    pipeline.fit(X, y)
+
+    scores = score(spec, pipeline, X.iloc[:10])
+
+    assert isinstance(scores, np.ndarray)
+    assert scores.shape == (10,)
+
+
+def test_fit_final_returns_fitted_pipeline_and_can_score(wildfire_sample):
+    X, y = wildfire_sample
+    spec = _make_logreg_spec()
+    cv = make_cv(n_splits=3)
+    tuned = tune(spec, X, y, cv=cv, fast=False)
+
+    fitted = fit_final(tuned, X, y)
+
+    assert isinstance(fitted, Pipeline)
+    clf = fitted.named_steps["clf"]
+    assert hasattr(clf, "coef_")
+
+    scores = score(spec, fitted, X.iloc[:15])
+    assert scores.shape == (15,)
+    assert not np.isnan(scores).any()
