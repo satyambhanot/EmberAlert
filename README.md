@@ -54,7 +54,8 @@ pytest -q
 - Nobody edits a file owned by someone else; the ownership table and the shared interfaces are in the pinned
   GitHub issue "[CONV-00]".
 - Unit tests use the `wildfire_sample` fixture (3,000 rows). Tests that need the full data carry
-  `@pytest.mark.integration` and are skipped by CI.
+  `@pytest.mark.integration`; CI runs them in a separate step. Run only the fast ones with
+  `pytest -q -m "not integration"`.
 
 ## Data
 
