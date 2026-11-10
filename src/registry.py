@@ -1,13 +1,7 @@
-"""Find every model specification without importing the model modules by name.
+"""Find every model spec without importing the model modules by name.
 
-Each module in ``src/models/`` defines ``get_specs() -> list[ModelSpec]``. :func:`discover_specs` imports every
-module of the package, collects those specs and validates them, so adding a model means adding a file, never editing
-the evaluation code (open/closed principle).
-
-Typical use::
-
-    from src.registry import discover_specs
-    specs = discover_specs()  # baselines first, then linear, then non-linear, each family sorted by name
+Each module in ``src/models/`` defines ``get_specs()``. ``discover_specs`` imports them all, so adding a model means
+adding a file, not editing the evaluation code.
 """
 
 import importlib
@@ -17,18 +11,10 @@ from src.contracts import FAMILIES, validate_spec
 
 
 def discover_specs(package="src.models"):
-    """Collect and validate the model specifications of every module in ``package``.
+    """All validated specs of the modules in ``package``, sorted by family (baseline, linear, non-linear) then name.
 
-    Modules without a ``get_specs`` function are skipped silently.
-
-    Args:
-        package: Dotted name of the package whose modules are searched.
-
-    Returns:
-        List of ``ModelSpec`` sorted by family (baseline, linear, non-linear) and then by name.
-
-    Raises:
-        ValueError: If two specs share a name (``"Duplicate model name: <name>"``) or a spec breaks the contract.
+    Modules without ``get_specs`` are skipped. Raises ``ValueError`` on a duplicate name or a spec that breaks the
+    contract.
     """
     root = importlib.import_module(package)
     specs = {}

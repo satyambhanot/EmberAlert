@@ -1,12 +1,10 @@
-"""Reproduce the numbers quoted in the proposal.
+"""Reproduce the baseline numbers quoted in the proposal.
 
 Run from the repository root: ``python scripts/baseline_check.py``
 
-First it prints the fire counts per size class and the area burned (``CURRENT_SIZE``, hectares) by
-all fires and by large fires (classes D and E). Then a logistic regression that only sees the log of the fire size
-at assessment is scored with 5-fold stratified cross-validation on all fires (out-of-fold scores).
-It prints average precision and the share of large fires found among the 10% and
-5% of fires with the highest scores.
+Prints the fire counts per size class and the area burned by all fires and by large ones. Then it scores a logistic
+regression that only sees the log of the fire size at assessment (5-fold out-of-fold scores): average precision and
+the share of large fires found in the top 10% and top 5% of scores.
 """
 
 import sys
@@ -24,10 +22,7 @@ from src.features import build_features, load_raw_data, make_target
 
 
 def recall_at_budget(y, score, budget):
-    """Share of large fires among the ``budget`` fraction of fires with the highest scores.
-
-    Ties are broken by row order, so exactly ``budget`` of the fires are flagged.
-    """
+    """Share of large fires in the top ``budget`` of fires by score (ties go by row order)."""
     n_flag = round(budget * len(y))
     order = np.argsort(-score, kind="stable")
     return y.to_numpy()[order[:n_flag]].sum() / y.sum()

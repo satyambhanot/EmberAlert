@@ -1,16 +1,7 @@
-"""Data loading, target definition and feature engineering for the wildfire project.
+"""Data loading, target and features for the wildfire project.
 
-The model supports one decision: right after Alberta Wildfire first assesses a
-new fire, should the fire be treated as one that will become large? To match
-that decision point, the model may only use information known at the initial
-assessment. Every column recorded later is listed in ``LEAKAGE_COLUMNS`` and is
-never used as a feature.
-
-Typical use (from the repository root)::
-
-    from src.features import load_raw_data, make_target, build_features, build_preprocessor
-    raw = load_raw_data()
-    X, y = build_features(raw), make_target(raw)
+The model supports one decision: right after the first assessment of a new fire, will it become large? So it may only
+use what is known at that point. Columns recorded later are listed in ``LEAKAGE_COLUMNS`` and never used as features.
 """
 
 from pathlib import Path
@@ -122,26 +113,12 @@ NUMERIC_FEATURES = [
 
 
 def load_raw_data(path=DATA_PATH):
-    """Read the raw wildfire CSV into a DataFrame.
-
-    Args:
-        path: location of the CSV. Defaults to the copy in ``data/``.
-
-    Returns:
-        pandas.DataFrame with all 50 original columns.
-    """
+    """Read the wildfire CSV (all 50 columns) into a DataFrame."""
     return pd.read_csv(path, low_memory=False)
 
 
 def make_target(raw):
-    """Return the binary target: 1 if the fire ended as size class D or E (> 40 ha).
-
-    Args:
-        raw: DataFrame from :func:`load_raw_data`.
-
-    Returns:
-        pandas.Series of 0/1 integers named ``large_fire``.
-    """
+    """1 if the fire ended as size class D or E (over 40 ha), else 0. The Series is named ``large_fire``."""
     return raw["SIZE_CLASS"].isin(LARGE_SIZE_CLASSES).astype(int).rename("large_fire")
 
 
@@ -152,17 +129,9 @@ def _clean_text(series):
 
 
 def build_features(raw):
-    """Build the model's feature matrix using only information known at the initial assessment.
+    """Build the feature matrix from information known at the initial assessment.
 
-    Leakage columns are never read. Missing values are left as NaN on purpose,
-    so that imputation happens inside the scikit-learn pipeline (fitted on
-    training folds only).
-
-    Args:
-        raw: DataFrame from :func:`load_raw_data`.
-
-    Returns:
-        pandas.DataFrame with CATEGORICAL_FEATURES + NUMERIC_FEATURES columns.
+    Missing values stay NaN; imputation happens inside the pipeline, fitted on the training folds only.
     """
     reported = pd.to_datetime(raw["REPORTED_DATE"], errors="coerce")
     assessed = pd.to_datetime(raw["ASSESSMENT_DATETIME"], errors="coerce")
@@ -193,22 +162,12 @@ def build_features(raw):
 
 
 def build_preprocessor(scale_numeric=True, missing_as_category=True):
-    """Create the ColumnTransformer shared by every model.
+    """The ColumnTransformer every model shares.
 
-    Numeric columns: median imputation, then standard scaling (needed by
-    LogisticRegression, LinearSVC, SVC and KNN; skipped for tree models).
-    Categorical columns: missing values become their own "missing" category
-    (or the most frequent category if ``missing_as_category`` is False),
-    then one-hot encoding. Categories seen fewer than 20 times are grouped
-    together, and categories never seen in training are ignored.
-
-    Args:
-        scale_numeric: set False for tree-based models, which do not need scaling.
-        missing_as_category: set False to fill missing categorical values with the most frequent category instead
-            of a separate "missing" category (used for the missing-value comparison).
-
-    Returns:
-        sklearn.compose.ColumnTransformer (unfitted).
+    Numeric columns get median imputation, plus scaling when ``scale_numeric`` is True (logistic regression, SVC and
+    k-NN need it, trees do not). Categorical columns turn missing values into their own "missing" category (or the
+    most frequent one if ``missing_as_category`` is False) and are one-hot encoded. Categories seen fewer than 20
+    times are grouped, and categories never seen in training are ignored.
     """
     numeric_steps = [SimpleImputer(strategy="median")]
     if scale_numeric:

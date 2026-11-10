@@ -14,21 +14,9 @@ def bootstrap_ci(
     seed: int = 0,
     alpha: float = 0.05,
 ) -> tuple[float, float]:
-    """Estimate a percentile confidence interval by bootstrapping rows.
+    """Percentile bootstrap interval for any ``metric(y, score)``, returned as ``(lower, upper)``.
 
-    Resamples without a positive target are skipped so the metric remains
-    defined, and sampling continues until ``n_boot`` valid estimates exist.
-
-    Args:
-        metric: Function that computes a scalar metric from targets and scores.
-        y: Binary target values.
-        score: Model scores aligned with ``y``.
-        n_boot: Number of valid bootstrap estimates.
-        seed: Random seed for reproducibility.
-        alpha: Significance level for the two-sided interval.
-
-    Returns:
-        Lower and upper percentile bounds.
+    Resamples with no large fire are skipped, and sampling continues until ``n_boot`` valid estimates exist.
     """
     targets = np.asarray(y)
     scores = np.asarray(score)
