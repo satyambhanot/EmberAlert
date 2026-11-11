@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import Pipeline
 
 from src.contracts import ModelResult, ModelSpec
@@ -167,21 +168,80 @@ def test_cached_run_avoids_gridsearch(train_test_split_sample, tmp_path):
 def test_fast_mode_uses_fast_param_grid(train_test_split_sample, tmp_path):
     X_train, y_train, X_test, y_test = train_test_split_sample
     specs = [_create_specs()[1]]
-    cv = make_cv(n_splits=3)
+    searched_grids = []
 
-    results = run_all(
-        specs,
+    def spy_grid_search(**kwargs):
+        searched_grids.append(kwargs["param_grid"])
+        return GridSearchCV(**kwargs)
+
+    with patch("src.tuning.GridSearchCV", side_effect=spy_grid_search):
+        results = run_all(
+            specs,
+            X_train,
+            y_train,
+            X_test,
+            y_test,
+            cv=make_cv(n_splits=3),
+            fast=True,
+            run_tuning=True,
+            results_dir=tmp_path,
+        )
+
+    assert searched_grids == [{"clf__C": [0.1]}]
+    assert results[0].best_params == {"clf__C": 0.1}
+
+
+def test_cached_run_without_a_params_file_raises(train_test_split_sample, tmp_path):
+    X_train, y_train, X_test, y_test = train_test_split_sample
+
+    with pytest.raises(FileNotFoundError, match="run_tuning=True"):
+        run_all(
+            _create_specs(),
+            X_train,
+            y_train,
+            X_test,
+            y_test,
+            cv=make_cv(n_splits=3),
+            run_tuning=False,
+            results_dir=tmp_path,
+        )
+
+
+def test_cached_run_with_a_missing_model_raises(train_test_split_sample, tmp_path):
+    X_train, y_train, X_test, y_test = train_test_split_sample
+    (tmp_path / "best_params.json").write_text(json.dumps({"dummy": {}}))
+
+    with pytest.raises(ValueError, match="logreg"):
+        run_all(
+            _create_specs(),
+            X_train,
+            y_train,
+            X_test,
+            y_test,
+            cv=make_cv(n_splits=3),
+            run_tuning=False,
+            results_dir=tmp_path,
+        )
+
+
+def test_tuning_a_subset_keeps_the_other_saved_params(train_test_split_sample, tmp_path):
+    X_train, y_train, X_test, y_test = train_test_split_sample
+    (tmp_path / "best_params.json").write_text(json.dumps({"other_model": {"clf__C": 4}}))
+
+    run_all(
+        [_create_specs()[1]],
         X_train,
         y_train,
         X_test,
         y_test,
-        cv=cv,
+        cv=make_cv(n_splits=3),
         fast=True,
         run_tuning=True,
         results_dir=tmp_path,
     )
 
-    assert results[0].best_params == {"clf__C": 0.1}
+    saved = json.loads((tmp_path / "best_params.json").read_text())
+    assert saved == {"other_model": {"clf__C": 4}, "logreg": {"clf__C": 0.1}}
 
 
 def test_run_all_determinism(train_test_split_sample, tmp_path):
