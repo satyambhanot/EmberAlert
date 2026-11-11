@@ -1,25 +1,34 @@
-"""Unit tests for the SVC specification in src/models/kernel_distance.py."""
+import time
 
 import numpy as np
 import pytest
-from sklearn.model_selection import ParameterGrid
+from sklearn.model_selection import ParameterGrid, train_test_split
 
 from src.contracts import validate_spec
 from src.features import NUMERIC_FEATURES
 from src.models.kernel_distance import get_specs
 
 
+def _get_spec_by_name(name: str):
+    specs = {spec.name: spec for spec in get_specs()}
+    assert name in specs
+    return specs[name]
+
+
 @pytest.fixture(scope="module")
 def spec():
-    """The single SVC spec."""
-    specs = get_specs()
-    assert len(specs) == 1
-    return specs[0]
+    """The SVC spec."""
+    return _get_spec_by_name("svc_rbf")
+
+
+@pytest.fixture(scope="module")
+def knn_spec():
+    """The k-NN spec."""
+    return _get_spec_by_name("knn")
 
 
 @pytest.fixture(scope="module")
 def fitted_svc(spec, wildfire_sample):
-    """SVC pipeline fitted once on the sample."""
     X, y = wildfire_sample
     pipeline = spec.build_pipeline()
     pipeline.fit(X, y)
@@ -27,9 +36,12 @@ def fitted_svc(spec, wildfire_sample):
 
 
 def test_kernel_distance_contract(spec):
+    specs = get_specs()
+    assert [s.name for s in specs] == ["knn", "svc_rbf"]
+    for s in specs:
+        assert s.family == "non-linear"
+        validate_spec(s)
     assert spec.name == "svc_rbf"
-    assert spec.family == "non-linear"
-    validate_spec(spec)
 
 
 def test_svc_settings(spec):
@@ -37,7 +49,6 @@ def test_svc_settings(spec):
     assert spec.tune_fraction == 0.25
     assert spec.score_method == "decision_function"
     assert clf.class_weight == "balanced"
-    # Off by default; scikit-learn 1.9+ reports the deprecated default as the string "deprecated".
     assert clf.probability in (False, "deprecated")
     assert clf.kernel == "rbf"
 
@@ -67,3 +78,42 @@ def test_svc_grid_sizes(spec):
     assert len(ParameterGrid(spec.param_grid)) == 9
     assert spec.fast_param_grid is not None
     assert len(ParameterGrid(spec.fast_param_grid)) == 1
+
+
+def test_knn_settings(knn_spec):
+    clf = knn_spec.build_pipeline().named_steps["clf"]
+    assert knn_spec.score_method == "predict_proba"
+    assert knn_spec.fit_params is None
+    assert set(knn_spec.param_grid) == {"clf__n_neighbors", "clf__weights"}
+    assert clf.__class__.__name__ == "KNeighborsClassifier"
+
+
+def test_knn_grid_sizes(knn_spec):
+    assert len(ParameterGrid(knn_spec.param_grid)) == 6
+    assert knn_spec.fast_param_grid is not None
+    assert len(ParameterGrid(knn_spec.fast_param_grid)) == 1
+
+
+def test_knn_distance_weights_reduce_ties(knn_spec, wildfire_sample):
+    X, y = wildfire_sample
+    X_train, X_test, y_train, _ = train_test_split(X, y, test_size=1000, stratify=y, random_state=0)
+    n_distinct = {}
+    for weights in ("uniform", "distance"):
+        pipeline = knn_spec.build_pipeline()
+        pipeline.set_params(clf__n_neighbors=15, clf__weights=weights)
+        pipeline.fit(X_train, y_train)
+        scores = pipeline.predict_proba(X_test)[:, 1]
+        n_distinct[weights] = len(np.unique(scores))
+    assert n_distinct["uniform"] <= 16
+    assert n_distinct["distance"] > 50
+
+
+def test_knn_fast_fit(knn_spec, wildfire_sample):
+    X, y = wildfire_sample
+    pipeline = knn_spec.build_pipeline()
+    pipeline.set_params(**{key: values[0] for key, values in knn_spec.fast_param_grid.items()})
+    start = time.perf_counter()
+    pipeline.fit(X, y)
+    scores = pipeline.predict_proba(X)[:, 1]
+    assert time.perf_counter() - start < 60
+    assert np.isfinite(scores).all()
