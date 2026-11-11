@@ -13,6 +13,7 @@ same score and tie. ``weights="distance"`` weights each neighbour by the inverse
 ties.
 """
 
+import numpy as np
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.svm import SVC
@@ -81,3 +82,30 @@ def _knn_spec() -> ModelSpec:
 def get_specs() -> list[ModelSpec]:
     """The distance-based models: k-NN and SVC with an RBF kernel."""
     return [_knn_spec(), _svc_spec()]
+
+
+def score_tie_report(scores) -> dict:
+    """Summarise how many rows share the same score.
+
+    Tied scores explain why a 90th-percentile cutoff can flag more or fewer than 10% of rows: every row at or above
+    the cutoff is flagged, so a large tie at the cutoff moves the flagged share.
+
+    Args:
+        scores: A list or array of model scores.
+
+    Returns:
+        A dict with ``n_rows`` (number of scores), ``n_distinct`` (number of distinct values) and
+        ``largest_tie_share`` (share of rows holding the most common value).
+
+    Raises:
+        ValueError: If ``scores`` is empty.
+    """
+    values = np.asarray(scores).ravel()
+    if values.size == 0:
+        raise ValueError("scores must not be empty")
+    _, counts = np.unique(values, return_counts=True)
+    return {
+        "n_rows": int(values.size),
+        "n_distinct": int(counts.size),
+        "largest_tie_share": float(counts.max() / values.size),
+    }
