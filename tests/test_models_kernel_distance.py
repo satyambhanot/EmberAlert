@@ -6,7 +6,7 @@ from sklearn.model_selection import ParameterGrid, train_test_split
 
 from src.contracts import validate_spec
 from src.features import NUMERIC_FEATURES
-from src.models.kernel_distance import get_specs
+from src.models.kernel_distance import get_specs, score_tie_report
 
 
 def _get_spec_by_name(name: str):
@@ -117,3 +117,24 @@ def test_knn_fast_fit(knn_spec, wildfire_sample):
     scores = pipeline.predict_proba(X)[:, 1]
     assert time.perf_counter() - start < 60
     assert np.isfinite(scores).all()
+
+
+def test_score_tie_report_ties():
+    report = score_tie_report([0.5] * 8 + [0.1, 0.9])
+    assert report == {"n_rows": 10, "n_distinct": 3, "largest_tie_share": 0.8}
+
+
+def test_score_tie_report_all_distinct():
+    report = score_tie_report(np.arange(10))
+    assert report["n_distinct"] == 10
+    assert report["largest_tie_share"] == 0.1
+
+
+def test_score_tie_report_empty():
+    with pytest.raises(ValueError):
+        score_tie_report([])
+
+
+def test_score_tie_report_list_matches_array():
+    values = [0.5] * 8 + [0.1, 0.9]
+    assert score_tie_report(values) == score_tie_report(np.array(values))
