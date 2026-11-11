@@ -1,0 +1,24 @@
+{
+  "dummy": {},
+  "size_only_logreg": {},
+  "logreg": {
+    "clf__C": 0.1
+  },
+  "gradient_boosting": {
+    "clf__learning_rate": 0.1,
+    "clf__max_depth": 2,
+    "clf__n_estimators": 200
+  },
+  "knn": {
+    "clf__n_neighbors": 51,
+    "clf__weights": "distance"
+  },
+  "random_forest": {
+    "clf__max_depth": null,
+    "clf__min_samples_leaf": 1
+  },
+  "svc_rbf": {
+    "clf__C": 0.5,
+    "clf__gamma": 0.003
+  }
+}
