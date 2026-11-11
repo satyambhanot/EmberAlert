@@ -1,14 +1,19 @@
-"""Kernel-based model specifications (SVC with an RBF kernel).
+"""Distance-based model specifications: SVC with an RBF kernel and k-nearest neighbours.
 
 The kernel trick lets an SVM separate classes with a curved boundary by comparing rows through a similarity function
-(here the RBF kernel) instead of building new features. The RBF kernel is a function of the distance between rows,
-so a column with a large range dominates it unless every numeric column is scaled first.
+(here the RBF kernel) instead of building new features. Both models depend on distances between rows, so a column
+with a large range dominates them unless every numeric column is scaled first.
 
 SVC training time grows at least quadratically with the number of rows, so ``tune_fraction`` makes the grid search
 run on a stratified quarter of the training set; the best setting is then refitted on all of it. A prototype on the
 real data took about 9 s for the search and about 26 s for five out-of-fold fits.
+
+k-NN has no ``class_weight``. Its scores are fractions of neighbours (for example 3 of 15), so many rows share the
+same score and tie. ``weights="distance"`` weights each neighbour by the inverse of its distance, which reduces the
+ties.
 """
 
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.svm import SVC
 
@@ -46,6 +51,33 @@ def _svc_spec() -> ModelSpec:
     )
 
 
+def _knn_spec() -> ModelSpec:
+    """k-NN: scaled inputs, number of neighbours and neighbour weighting tuned.
+
+    The score is the (weighted) share of large fires among the neighbours, so ``predict_proba`` is used.
+    """
+    return ModelSpec(
+        name="knn",
+        family="non-linear",
+        build_pipeline=lambda: Pipeline(
+            [
+                ("prep", build_preprocessor(scale_numeric=True)),
+                ("clf", KNeighborsClassifier()),
+            ]
+        ),
+        param_grid={
+            "clf__n_neighbors": [15, 31, 51],
+            "clf__weights": ["uniform", "distance"],
+        },
+        fast_param_grid={
+            "clf__n_neighbors": [31],
+            "clf__weights": ["distance"],
+        },
+        score_method="predict_proba",
+        fit_params=None,
+    )
+
+
 def get_specs() -> list[ModelSpec]:
-    """The kernel model: SVC with an RBF kernel."""
-    return [_svc_spec()]
+    """The distance-based models: k-NN and SVC with an RBF kernel."""
+    return [_knn_spec(), _svc_spec()]
