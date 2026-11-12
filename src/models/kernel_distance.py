@@ -14,6 +14,8 @@ ties.
 """
 
 import numpy as np
+import pandas as pd
+from sklearn.model_selection import GridSearchCV, train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.svm import SVC
@@ -109,3 +111,34 @@ def score_tie_report(scores) -> dict:
         "n_distinct": int(counts.size),
         "largest_tie_share": float(counts.max() / values.size),
     }
+
+
+def svc_subset_check(X, y, cv, fractions=(0.25, 0.5)) -> pd.DataFrame:
+    """Check that tuning the SVC on a subset of the rows picks the same settings as tuning on more rows.
+
+    For each fraction, a stratified subset of the rows is drawn (seed 0) and the SVC grid is searched on it with a
+    plain ``GridSearchCV`` scored by average precision. A fraction of 1 uses every row. This does not use
+    ``src.tuning``, so it is an independent check of that shortcut.
+
+    Args:
+        X: Feature matrix.
+        y: Binary target series.
+        cv: Cross-validation splitter, for example from ``src.splits.make_cv``.
+        fractions: Share of the rows to tune on, each in (0, 1].
+
+    Returns:
+        One row per fraction, in the order given, with columns ``fraction``, ``best_params`` and ``best_cv_ap``.
+    """
+    spec = _svc_spec()
+    rows = []
+    for fraction in fractions:
+        if not 0 < fraction <= 1:
+            raise ValueError(f"fraction must be in (0, 1], got {fraction!r}")
+        if fraction < 1:
+            X_sub, _, y_sub, _ = train_test_split(X, y, train_size=fraction, stratify=y, random_state=0)
+        else:
+            X_sub, y_sub = X, y
+        search = GridSearchCV(spec.build_pipeline(), spec.param_grid, scoring="average_precision", cv=cv)
+        search.fit(X_sub, y_sub)
+        rows.append({"fraction": fraction, "best_params": search.best_params_, "best_cv_ap": float(search.best_score_)})
+    return pd.DataFrame(rows, columns=["fraction", "best_params", "best_cv_ap"])
