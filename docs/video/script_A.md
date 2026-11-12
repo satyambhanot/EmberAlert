@@ -1,6 +1,6 @@
 # Segment A: Problem and client
 - Speaker: Navjot Singh Shienh
-- Target length: 1:00 (138 words, ~60 s at 135 wpm)
+- Target length: 1:00 (140 words, ~62 s at 135 wpm)
 - Recording file: `seg_A_navjot.mp4` (pending slide check on Nov 23-24)
 - Slides: 2 (Section A in shared deck)
 
