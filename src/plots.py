@@ -22,6 +22,7 @@ from src.metrics import recall_at_budget
 MODEL_COLORS = {
     "dummy": "#000000",
     "size_only_logreg": "#999999",
+    "linear_svc": "#56B4E9",
     "logreg": "#E69F00",
     "gradient_boosting": "#0072B2",
     "knn": "#009E73",
@@ -31,6 +32,7 @@ MODEL_COLORS = {
 MODEL_LINESTYLES = {
     "dummy": "-",
     "size_only_logreg": "--",
+    "linear_svc": ":",
     "logreg": "-.",
     "gradient_boosting": "-",
     "knn": ":",
