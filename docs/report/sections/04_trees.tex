@@ -1,2 +1,47 @@
-\section{Tree models}
-TODO
+\section{Tree Models}
+\label{sec:trees}
+
+\subsection{Why Tree Models?}
+Linear models struggle when features interact. In wildfire spread, weather, fuel, and topography interact constantly: high winds accelerate fire spread far more aggressively in dry conifer timber than in moist deciduous terrain, but a logistic regression cannot capture that threshold without manual interaction terms. Decision trees handle these non-linear interactions naturally by making sequential splits on the features.
+
+We implemented two non-linear tree ensembles in \texttt{src/models/trees.py}:
+
+\begin{itemize}
+    \item \textbf{Random Forest (Bagging):} We build 300 deep decision trees in parallel, each trained on a random bootstrap sample of the training rows with a random subset of features ($\sqrt{p}$) considered at each split. Averaging the predicted probabilities across 300 decorrelated trees reduces variance without increasing bias.
+    \item \textbf{Gradient Boosting (Boosting):} We build shallow decision trees sequentially. Each new tree fits the residual errors made by the previous trees, gradually correcting mistakes and reducing bias.
+\end{itemize}
+
+Tree splits only depend on the rank ordering of values, so they are invariant to monotonic scaling. We set \texttt{scale\_numeric=False} in \texttt{build\_preprocessor}, skipping the \texttt{StandardScaler} used by logistic regression and SVMs.
+
+\subsection{Handling Class Imbalance}
+Only 3.3\% of the historical fires became large (932 out of 27,828). An unweighted tree model would simply predict ``small'' for every fire and look 96.7\% accurate while missing every single disaster. We handled this class imbalance differently for each model:
+
+\begin{itemize}
+    \item \textbf{Random Forest:} We set \texttt{class\_weight="balanced"}. During training, each class weight is inversely proportional to its frequency: $w_c = N / (2 \times N_c)$. On our training split, large fires receive roughly $29\times$ the penalty of small fires ($w_1 = 14.92$ vs.\ $w_0 = 0.52$).
+    \item \textbf{Gradient Boosting:} Scikit-learn's \texttt{GradientBoostingClassifier} has no \texttt{class\_weight} argument. To get the same effect, we used \texttt{compute\_sample\_weight("balanced", y)} in \texttt{fit\_params} and passed \texttt{clf\_\_sample\_weight} to \texttt{fit()}. This makes each large fire count about 29 times as much as a small one when the trees are fitted.
+\end{itemize}
+
+\subsection{Tuning and Overfitting Analysis}
+We tuned both models with 5-fold stratified cross-validation using average precision (PR-AUC).
+For Random Forest, we searched a 9-combination grid (\texttt{max\_depth} in $[8, 12, \mathrm{None}]$, \texttt{min\_samples\_leaf} in $[1, 3, 10]$).
+For Gradient Boosting, we searched an 8-combination grid (\texttt{n\_estimators} in $[100, 200]$, \texttt{learning\_rate} in $[0.05, 0.1]$, \texttt{max\_depth} in $[2, 3]$), where the best configuration (\texttt{learning\_rate=0.1, max\_depth=2, n\_estimators=200}) reached a cross-validation AP of 0.6255. The winning Random Forest parameters will be taken from the final results run.
+
+To inspect how tree depth governs the bias--variance trade-off on our 18 features, we evaluated \texttt{tree\_overfitting\_curve} across depths:
+
+\begin{itemize}
+    \item \textbf{Shallow trees ($\mathrm{max\_depth}=2$):} The model underfits (high bias). Both training AP (0.415) and validation AP (0.392) are low because depth 2 allows at most four leaves, which is insufficient to capture compound fire conditions.
+    \item \textbf{Deep and unlimited trees:} Validation AP continues to increase with depth (0.488 at depth 8, 0.505 at depth 12, and 0.578 at unlimited depth). However, the generalization gap between training and validation widens sharply: at $\mathrm{max\_depth}=\mathrm{None}$, training AP reaches 1.000, creating a 0.422 gap that reflects memorization of individual training fires. Constraining depth and requiring multiple samples per leaf provides regularization against this gap.
+\end{itemize}
+
+\subsection{Feature Importance: Impurity versus Permutation}
+We evaluated feature importance using two complementary methods:
+
+\begin{itemize}
+    \item \textbf{Gini impurity importance (\texttt{impurity\_importance\_table}):} Fast to extract from the fitted forest, but biased toward high-cardinality continuous features over categorical indicators.
+    \item \textbf{Permutation importance (\texttt{permutation\_importance\_table}):} We permute each raw feature on held-out test data across 10 repeats and record the resulting drop in average precision. Shuffling before the preprocessor preserves categorical features as cohesive units rather than fragmented one-hot dummy columns. The complete ranking will be reported from the post-freeze evaluation run.
+\end{itemize}
+
+\subsection{Strengths and Weaknesses}
+\textbf{Strengths:} Tree models capture non-linear interactions without polynomial expansion, require no numeric normalization, and are robust to skew and outliers. The work is also easy to spread over cores: the Gradient Boosting grid search took 38.5\,s on all cores instead of 203.6\,s on one core, because the cross-validation fits are independent, and the trees of a Random Forest are independent of each other.
+
+\textbf{Weaknesses:} Large ensembles lose the visual interpretability of a single decision tree. Boosting builds its trees one after another, so a single model cannot be fitted in parallel, and both models need an alert cutoff chosen before their scores can be used to flag fires.
