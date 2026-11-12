@@ -29,7 +29,7 @@
 - Callout: predicting "small" every time gives 96.7% accuracy (catches 0 large fires); focus on precision, recall, and average precision at a 10% alert budget.
 
 ### What I say
-> "Historical Alberta records show that only 3.3 percent of wildfires ever become large, yet those rare fires burn 99.7 percent of the 7.3 million hectares consumed statewide.
+> "Historical Alberta records show that only 3.3 percent of wildfires ever become large, yet those rare fires burn 99.7 percent of the 7.3 million hectares consumed across the province.
 >
 > Because of this severe class imbalance, accuracy is misleading: predicting 'small' for every single fire gets 96.7 percent accuracy while missing every single disaster. Ember Alert instead evaluates models by precision, recall, and detection rate under a realistic 10 percent alert budget."
 

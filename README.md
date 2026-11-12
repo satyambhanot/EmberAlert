@@ -18,7 +18,9 @@ We compare one linear and four non-linear classifiers against two simple baselin
 │   ├── splits.py            # seeds, train/test split, cross-validation folds
 │   ├── contracts.py         # ModelSpec and ModelResult: what every model module provides
 │   ├── registry.py          # finds the model modules
-│   ├── models/              # baselines, linear, trees (one get_specs() per module)
+│   ├── models/              # baselines, linear, trees, kernel_distance (one get_specs() per module)
+│   ├── tuning.py            # grid search, out-of-fold scores, final fit
+│   ├── runner.py            # runs every model and writes the tables in results/
 │   ├── metrics.py           # recall and precision at an alert budget, alert cutoff
 │   ├── stats.py             # bootstrap confidence intervals
 │   ├── importance.py        # permutation importance
