@@ -25,10 +25,12 @@ We compare one linear and four non-linear classifiers against two simple baselin
 │   ├── stats.py             # bootstrap confidence intervals
 │   ├── importance.py        # permutation importance
 │   ├── reporting.py         # comparison table and success criteria
-│   └── eda.py               # exploration plots
+│   ├── eda.py               # exploration plots
+│   └── plots.py             # result plots: PR and ROC curves, recall versus budget, confusion matrix, importance
 ├── tests/                   # pytest tests
 ├── scripts/                 # baseline check, cause_group audit, submission packaging
 ├── data/                    # the dataset, its data dictionary, and where it comes from
+├── results/                 # final tuned parameters and metric tables written by the notebook
 ├── docs/                    # proposal, report, video plan, notes
 └── figures/                 # plots saved by the notebook
 ```
