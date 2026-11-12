@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
+from matplotlib.colors import to_rgb
 
 from src.contracts import ModelResult
 from src.plots import (
@@ -52,6 +53,13 @@ def _results():
     return y_test, results
 
 
+def test_model_colors_are_dark_enough_to_see_on_white():
+    for name, color in MODEL_COLORS.items():
+        red, green, blue = to_rgb(color)
+        brightness = 0.299 * red + 0.587 * green + 0.114 * blue
+        assert brightness < 0.75, f"{name} is too light to read on a white background"
+
+
 def test_model_colors_cover_specs_and_are_distinct():
     model_names = {spec.name for spec in discover_specs()}
 
@@ -94,7 +102,10 @@ def test_confusion_matrix_shows_all_four_counts():
     scores = np.array([0.9, 0.4, 0.8, 0.2, 0.1, 0.05])
     fig = plot_confusion_matrix(y_test, scores, 0.5, "Best model")
 
-    assert [text.get_text() for text in fig.axes[0].texts] == ["TN\n3", "FP\n1", "FN\n1", "TP\n1"]
+    texts = fig.axes[0].texts
+    assert [text.get_text() for text in texts] == ["TN\n3", "FP\n1", "FN\n1", "TP\n1"]
+    # The darkest cell (TN) needs white text; light cells keep black text.
+    assert [text.get_color() for text in texts] == ["white", "black", "black", "black"]
     plt.close(fig)
 
 

@@ -18,14 +18,15 @@ from sklearn.metrics import (
 from src.contracts import ModelResult
 from src.metrics import recall_at_budget
 
+# Okabe-Ito colours: all seven stay visible on a white background and are distinguishable for colour-blind readers.
 MODEL_COLORS = {
-    "dummy": "#202020",
-    "size_only_logreg": "#4A4A4A",
-    "logreg": "#747474",
+    "dummy": "#000000",
+    "size_only_logreg": "#999999",
+    "logreg": "#E69F00",
     "gradient_boosting": "#0072B2",
-    "knn": "#A0A0A0",
-    "random_forest": "#C7C7C7",
-    "svc_rbf": "#EEEEEE",
+    "knn": "#009E73",
+    "random_forest": "#D55E00",
+    "svc_rbf": "#CC79A7",
 }
 MODEL_LINESTYLES = {
     "dummy": "-",
@@ -157,7 +158,7 @@ def plot_confusion_matrix(
                 f"{labels[row][column]}\n{counts[row, column]}",
                 ha="center",
                 va="center",
-                color="black",
+                color="white" if counts[row, column] > counts.max() / 2 else "black",
                 fontsize=12,
             )
     ax.set_xticks([0, 1], ["Small", "Large"])
