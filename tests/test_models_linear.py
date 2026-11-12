@@ -2,10 +2,17 @@ import numpy as np
 import pandas as pd
 import pytest
 from sklearn.linear_model import LogisticRegression
+from sklearn.svm import LinearSVC
 
 from src.contracts import validate_spec
 from src.features import NUMERIC_FEATURES, build_features, make_target
 from src.models.linear import explain_logreg, get_specs
+
+
+def _linear_svc_spec():
+    specs = {spec.name: spec for spec in get_specs()}
+    assert "linear_svc" in specs
+    return specs["linear_svc"]
 
 
 def _logreg_spec():
@@ -14,11 +21,35 @@ def _logreg_spec():
     return specs["logreg"]
 
 
-def test_get_specs_returns_the_logistic_regression_spec():
+def test_get_specs_returns_both_linear_specs():
     specs = get_specs()
-    assert [spec.name for spec in specs] == ["logreg"]
-    assert specs[0].family == "linear"
-    assert validate_spec(specs[0]) is None
+    assert [spec.name for spec in specs] == ["linear_svc", "logreg"]
+    assert all(spec.family == "linear" for spec in specs)
+    assert all(validate_spec(spec) is None for spec in specs)
+
+
+def test_linear_svc_settings():
+    spec = _linear_svc_spec()
+    pipeline = spec.build_pipeline()
+
+    assert list(pipeline.named_steps) == ["prep", "clf"]
+    assert isinstance(pipeline.named_steps["clf"], LinearSVC)
+    assert pipeline.named_steps["clf"].class_weight == "balanced"
+    assert pipeline.named_steps["clf"].max_iter == 10000
+    assert spec.param_grid == {"clf__C": [0.01, 0.1, 1.0]}
+    assert spec.fast_param_grid == {"clf__C": [0.1]}
+    assert spec.score_method == "decision_function"
+    assert spec.fit_params is None
+
+
+def test_linear_svc_decision_scores_and_no_probabilities(wildfire_sample):
+    X, y = wildfire_sample
+    pipeline = _linear_svc_spec().build_pipeline().fit(X, y)
+
+    scores = pipeline.decision_function(X.iloc[:10])
+
+    assert scores.shape == (10,)
+    assert not hasattr(pipeline, "predict_proba")
 
 
 def test_logistic_regression_settings():
