@@ -1,12 +1,14 @@
 import time
 
 import numpy as np
+import pandas as pd
 import pytest
 from sklearn.model_selection import ParameterGrid, train_test_split
 
 from src.contracts import validate_spec
 from src.features import NUMERIC_FEATURES
-from src.models.kernel_distance import get_specs, score_tie_report
+from src.models.kernel_distance import get_specs, score_tie_report, svc_subset_check
+from src.splits import make_cv
 
 
 def _get_spec_by_name(name: str):
@@ -138,3 +140,19 @@ def test_score_tie_report_empty():
 def test_score_tie_report_list_matches_array():
     values = [0.5] * 8 + [0.1, 0.9]
     assert score_tie_report(values) == score_tie_report(np.array(values))
+
+
+def test_svc_subset_check_one_row(wildfire_sample):
+    X, y = wildfire_sample
+    result = svc_subset_check(X, y, make_cv(), fractions=(0.5,))
+    assert isinstance(result, pd.DataFrame)
+    assert list(result.columns) == ["fraction", "best_params", "best_cv_ap"]
+    assert len(result) == 1
+    assert result.loc[0, "best_cv_ap"] > 0.1
+    assert set(result.loc[0, "best_params"]) == {"clf__C", "clf__gamma"}
+
+
+def test_svc_subset_check_two_rows_in_order(wildfire_sample):
+    X, y = wildfire_sample
+    result = svc_subset_check(X, y, make_cv(), fractions=(0.5, 0.25))
+    assert list(result["fraction"]) == [0.5, 0.25]
