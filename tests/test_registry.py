@@ -96,4 +96,13 @@ def test_empty_package_returns_an_empty_list(tmp_path, monkeypatch):
 
 def test_real_models_package_is_discovered():
     names = [spec.name for spec in discover_specs()]
-    assert names == ["dummy", "size_only_logreg", "logreg", "gradient_boosting", "knn", "random_forest", "svc_rbf"]
+    assert names == [
+        "dummy",
+        "size_only_logreg",
+        "linear_svc",
+        "logreg",
+        "gradient_boosting",
+        "knn",
+        "random_forest",
+        "svc_rbf",
+    ]

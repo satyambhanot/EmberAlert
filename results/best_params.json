@@ -20,5 +20,8 @@
   "svc_rbf": {
     "clf__C": 0.5,
     "clf__gamma": 0.003
+  },
+  "linear_svc": {
+    "clf__C": 0.01
   }
 }
