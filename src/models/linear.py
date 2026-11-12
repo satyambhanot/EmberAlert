@@ -4,14 +4,29 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
+from sklearn.svm import LinearSVC
 
 from src.contracts import ModelSpec
 from src.features import build_preprocessor
 
 
 def get_specs() -> list[ModelSpec]:
-    """Logistic regression: scaled inputs, balanced class weights, ``C`` tuned (a prototype run chose 0.1)."""
+    """Return scaled, class-balanced linear model specifications."""
     return [
+        ModelSpec(
+            name="linear_svc",
+            family="linear",
+            build_pipeline=lambda: Pipeline(
+                [
+                    ("prep", build_preprocessor(scale_numeric=True)),
+                    ("clf", LinearSVC(class_weight="balanced", max_iter=10000)),
+                ]
+            ),
+            param_grid={"clf__C": [0.01, 0.1, 1.0]},
+            fast_param_grid={"clf__C": [0.1]},
+            score_method="decision_function",
+            fit_params=None,
+        ),
         ModelSpec(
             name="logreg",
             family="linear",

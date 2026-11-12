@@ -77,7 +77,7 @@ https://open.alberta.ca/opendata/a221e7a0-4f46-4be7-9c5a-e29de9a3447e
 | Type | Models |
 |---|---|
 | Baselines | `DummyClassifier`; `LogisticRegression` on the fire size at assessment only |
-| Linear | `LogisticRegression` |
+| Linear | `LinearSVC`, `LogisticRegression` |
 | Non-linear | `RandomForestClassifier`, `GradientBoostingClassifier`, `SVC` (RBF kernel), `KNeighborsClassifier` |
 
 ## References

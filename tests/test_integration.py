@@ -54,11 +54,12 @@ def integration_results(full_split, integration_dir):
 
 
 def test_one_row_per_spec(integration_results):
-    """Exactly 7 results returned: 2 baselines, 1 linear, 4 non-linear."""
-    assert len(integration_results) == 7
+    """Exactly 8 results returned: 2 baselines, 2 linear, 4 non-linear."""
+    assert len(integration_results) == 8
     expected_names = [
         "dummy",
         "size_only_logreg",
+        "linear_svc",
         "logreg",
         "gradient_boosting",
         "knn",
@@ -82,7 +83,7 @@ def test_families(integration_results):
     """At least 2 non-linear model rows exist in the results."""
     families = [r.family for r in integration_results]
     assert families.count("baseline") == 2
-    assert families.count("linear") == 1
+    assert families.count("linear") == 2
     assert families.count("non-linear") >= 2
 
 
@@ -159,10 +160,10 @@ def test_result_files_written(integration_results, integration_dir):
         assert r.name in saved_params
 
     cv_df = pd.read_csv(cv_path)
-    assert len(cv_df) == 7
+    assert len(cv_df) == 8
     assert list(cv_df.columns) == ["name", "family", "oof_ap", "train_ap"]
 
     test_df = pd.read_csv(test_path)
-    assert len(test_df) == 7
+    assert len(test_df) == 8
     assert "test_ap" in test_df.columns
     assert "recall_10" in test_df.columns

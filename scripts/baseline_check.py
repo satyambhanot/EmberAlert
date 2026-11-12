@@ -10,7 +10,6 @@ the share of large fires found in the top 10% and top 5% of scores.
 import sys
 from pathlib import Path
 
-import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
@@ -19,13 +18,7 @@ from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.features import build_features, load_raw_data, make_target
-
-
-def recall_at_budget(y, score, budget):
-    """Share of large fires in the top ``budget`` of fires by score (ties go by row order)."""
-    n_flag = round(budget * len(y))
-    order = np.argsort(-score, kind="stable")
-    return y.to_numpy()[order[:n_flag]].sum() / y.sum()
+from src.metrics import recall_at_budget
 
 
 def main():
