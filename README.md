@@ -7,7 +7,7 @@ ENSF 611 (Machine Learning for Software Engineers), Fall 2026, Group 12.
 **Client:** Alberta Wildfire duty officers.
 **Question:** When Alberta Wildfire first assesses a new wildfire, can we predict whether it will become a *large* fire (final size class D or E, more than 40 ha), so heavy resources can be committed early?
 
-We compare one linear and four non-linear classifiers against two simple baselines, using only what is known at the initial assessment.
+We compare two linear and four non-linear classifiers against two simple baselines, using only what is known at the initial assessment.
 
 ## Repository layout
 
