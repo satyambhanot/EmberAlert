@@ -33,6 +33,12 @@ put the same season in both the training and the test set. `chronological_split`
 view: train on fires from 2006 to 2021 (22,913 fires, 627 large) and test on 2022 to 2025 (4,915 fires, 305 large). It
 is an additional robustness check on the final models, not a replacement for the main split.
 
+**Result.** `python scripts/chronological_check.py` refits all eight models with their saved settings (no new search)
+and writes `results/chronological/`. Every non-baseline model still finds at least 80% of the large fires in the top
+10% (0.807 to 0.830). The order of the models changes: the linear SVC, the RBF SVC and Logistic Regression lead (test AP
+0.733 to 0.735), and Gradient Boosting falls to 0.687. Later fires are 6.2% large against 3.3% in the random split, so
+AP is not comparable between the two splits, only the order and the recall are.
+
 ## LinearSVC (stretch comparison)
 
 Proposal v5 specifies one linear model, Logistic Regression. We added a scaled, class-balanced `LinearSVC` as a
@@ -43,3 +49,26 @@ stretch comparison to check whether the linear-model choice changes performance.
 and a test AP of 0.601 (recall 0.860 at a 10% budget), against 0.625, 0.599 and 0.866 for Logistic Regression. The two
 linear models are within 0.003 of each other, so the choice of linear model does not change the conclusion, and
 Gradient Boosting stays the best model (test AP 0.610).
+
+## SVC tuned on 25% of the rows
+
+The proposal says every model is tuned by cross-validated grid search on the training set. The RBF SVC is too slow for
+that, so `src/tuning.py` searches its grid on a stratified 25% subset of the training rows and then fits the final model
+on all of them. `svc_subset_check` in `src/models/kernel_distance.py` checks the shortcut: on the full training split
+the same settings (`C = 0.5`, `gamma = 0.003`) win at 25%, 50% and 100% of the rows (cross-validated AP 0.617, 0.631 and
+0.629). The winner is at the corner of the grid (smallest `C` and `gamma`), so a wider grid might find a better setting.
+
+## Second recall target
+
+`check_success_criteria` also tests Recall@5% >= 0.65. That target is not in the proposal, which only asks for about 80%
+of large fires in the top 10%. The best model passes both (0.871 at 10%, 0.688 at 5%).
+
+## Measures the proposal mentioned but we did not report
+
+- **F1.** The proposal lists F1 among the metrics. We did not compute it. We report average precision, ROC AUC, and
+  recall and precision at the 10% and 5% budgets.
+- **Confusion matrices.** The proposal says "confusion matrices"; we draw one, for the best model only.
+- **A limit on false alarms.** The proposal says we would set one after seeing the baselines. We did not. Step 6 of the
+  notebook reports the false alarms per large fire at the 10% budget (2.44 for Gradient Boosting) and leaves the limit
+  to the client.
+
