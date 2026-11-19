@@ -37,7 +37,7 @@ We compare two linear and four non-linear classifiers against two simple baselin
 
 ## How to run
 
-1. Install Python 3.9 or newer, then install the dependencies from the repository root:
+1. Install Python 3.11 (the version our CI tests with), then install the dependencies from the repository root:
    ```bash
    pip install -r requirements.txt
    ```
@@ -47,7 +47,7 @@ We compare two linear and four non-linear classifiers against two simple baselin
    ```
 3. Run all cells (*Kernel → Restart & Run All*). The dataset is already in `data/`, so nothing needs to be downloaded.
 
-The code was tested with pandas 2.0–3.1 and scikit-learn 1.3–1.9.
+CI runs on Python 3.11 with the newest versions of the packages in `requirements.txt`; the saved results were written with the library versions listed in the notebook.
 
 ## Contributing
 
