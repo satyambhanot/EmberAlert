@@ -13,8 +13,8 @@ Things the person writing the model code should know. Not part of the proposal.
   as in `scripts/baseline_check.py`. A `>= 90th percentile` rule flags 12.6% for the size-only model because the
   size column has only 262 distinct values.
 - **Report intervals.** Test set has about 186 large fires, so give recall with a 95% bootstrap interval.
-- **Missing-value ablation.** Weather/spread/temperature/wind/humidity are missing together for 2,925 fires and none
-  of those became large. Run the models with and without the "missing" categories and report the difference.
+- **Missing-value ablation.** Weather, spread rate, temperature, wind and humidity are all missing together for 2,835
+  fires and none of those became large. Run the models with and without the "missing" categories and report the difference.
 - **"Under Investigation" cause.** Settled: the `cause_group` feature was removed after the audit in
   `docs/DEVIATIONS.md`, so the cause is not used at all.
 - **Baseline numbers.** `python scripts/baseline_check.py` gives AP 0.505, recall 74.4% at top 10%, 59.1% at top 5%.

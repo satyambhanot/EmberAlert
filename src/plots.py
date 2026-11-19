@@ -18,7 +18,7 @@ from sklearn.metrics import (
 from src.contracts import ModelResult
 from src.metrics import recall_at_budget
 
-# Okabe-Ito colours: every model stays visible on a white background and are distinguishable for colour-blind readers.
+# Okabe-Ito colours: every model stays visible on a white background and is distinguishable for colour-blind readers.
 MODEL_COLORS = {
     "dummy": "#000000",
     "size_only_logreg": "#999999",
