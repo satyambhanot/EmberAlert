@@ -28,9 +28,10 @@ We compare two linear and four non-linear classifiers against two simple baselin
 │   ├── eda.py               # exploration plots
 │   └── plots.py             # result plots: PR and ROC curves, recall versus budget, confusion matrix, importance
 ├── tests/                   # pytest tests
-├── scripts/                 # baseline check, cause_group audit, submission packaging
+├── scripts/                 # baseline check, cause_group audit, chronological check, report numbers, packaging
 ├── data/                    # the dataset, its data dictionary, and where it comes from
 ├── results/                 # final tuned parameters and metric tables written by the notebook
+│   └── chronological/       # the same models trained on 2006-2021 and tested on 2022-2025
 ├── docs/                    # proposal, report, video plan, notes
 └── figures/                 # plots saved by the notebook
 ```
@@ -48,6 +49,15 @@ We compare two linear and four non-linear classifiers against two simple baselin
 3. Run all cells (*Kernel → Restart & Run All*). The dataset is already in `data/`, so nothing needs to be downloaded.
 
 CI runs on Python 3.11 with the newest versions of the packages in `requirements.txt`; the saved results were written with the library versions listed in the notebook.
+
+Other scripts, all run from the repository root:
+
+```bash
+python scripts/chronological_check.py   # train 2006-2021, test 2022-2025; writes results/chronological/ (about 5 minutes)
+python scripts/report_numbers.py        # coefficients, Random Forest depth table, SVC subset check (about 10 minutes)
+cd docs/report && tectonic main.tex --outdir build   # builds build/main.pdf; copy it to build/Group12_report.pdf
+python scripts/package_submission.py    # builds the submission zip once the report PDF and all reflections exist
+```
 
 ## Contributing
 

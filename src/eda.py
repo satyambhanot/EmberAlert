@@ -38,15 +38,22 @@ def plot_missing_values(X, save_to=None):
 
 
 def plot_large_rate_by_category(X, y, columns, save_to=None):
-    """One bar chart per column: the percentage of large fires in each category."""
-    fig, axes = plt.subplots(1, len(columns), figsize=(5 * len(columns), 4), squeeze=False)
-    data = X.assign(large=y)
+    """One bar chart per column: the percentage of large fires in each category.
+
+    Missing values get their own "missing" bar, as they do in the models. Each label shows how many fires the bar is
+    based on, because a rate from a handful of fires means little. The dashed line is the rate over all fires.
+    """
+    fig, axes = plt.subplots(1, len(columns), figsize=(5 * len(columns), 4.5), squeeze=False)
+    overall_rate = y.mean() * 100
     for ax, col in zip(axes[0], columns):
-        rate = data.groupby(col)["large"].mean().sort_values(ascending=False) * 100
-        rate.plot.bar(ax=ax)
+        groups = y.groupby(X[col].fillna("missing"))
+        table = pd.DataFrame({"rate": groups.mean() * 100, "n": groups.size()}).sort_values("rate", ascending=False)
+        ax.bar(range(len(table)), table["rate"])
+        ax.set_xticks(range(len(table)), [f"{name} (n={n:,})" for name, n in zip(table.index, table["n"])], rotation=90)
+        ax.axhline(overall_rate, color="#555555", linestyle="--", linewidth=1, label=f"all fires ({overall_rate:.1f}%)")
         ax.set_title(f"Large-fire rate by {col}")
         ax.set_ylabel("% large")
-        ax.set_xlabel("")
+        ax.legend()
     return _finish(fig, save_to)
 
 

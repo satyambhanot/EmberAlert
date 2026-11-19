@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
+from matplotlib.patches import Patch
 from sklearn.metrics import (
     average_precision_score,
     confusion_matrix,
@@ -18,7 +19,7 @@ from sklearn.metrics import (
 from src.contracts import ModelResult
 from src.metrics import recall_at_budget
 
-# Okabe-Ito colours: every model stays visible on a white background and are distinguishable for colour-blind readers.
+# Okabe-Ito colours: every model stays visible on a white background and is distinguishable for colour-blind readers.
 MODEL_COLORS = {
     "dummy": "#000000",
     "size_only_logreg": "#999999",
@@ -182,25 +183,15 @@ def plot_cv_vs_test_ap(
     fig, ax = plt.subplots(figsize=(9, 5))
     for index, result in enumerate(results):
         color = MODEL_COLORS[result.name]
-        ax.bar(
-            positions[index] - width / 2,
-            result.oof_ap,
-            width,
-            color=color,
-            alpha=0.55,
-            label="Out-of-fold AP" if index == 0 else None,
-        )
-        ax.bar(
-            positions[index] + width / 2,
-            result.test_ap,
-            width,
-            color=color,
-            label="Test AP" if index == 0 else None,
-        )
+        ax.bar(positions[index] - width / 2, result.oof_ap, width, color=color, alpha=0.55)
+        ax.bar(positions[index] + width / 2, result.test_ap, width, color=color)
     ax.set_xticks(positions, [result.name for result in results], rotation=30, ha="right")
     ax.set_ylabel("Average Precision (AP)")
     ax.set_title("Out-of-Fold vs Test Average Precision")
-    ax.legend()
+    # Neutral swatches: the bars take each model's colour, so the legend must not borrow the first model's.
+    ax.legend(
+        handles=[Patch(color="#777777", alpha=0.55, label="Out-of-fold AP"), Patch(color="#777777", label="Test AP")]
+    )
     ax.grid(axis="y", linestyle=":", alpha=0.4)
     return _finish(fig, save_to)
 

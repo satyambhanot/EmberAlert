@@ -49,6 +49,14 @@ def test_category_plot_with_a_single_column(full_xy):
     assert len(plot_large_rate_by_category(X, y, columns=["fire_origin"]).axes) == 1
 
 
+def test_category_plot_labels_show_fire_counts_and_a_missing_bar(full_xy):
+    X, y = full_xy
+    fig = plot_large_rate_by_category(X, y, columns=["fire_type"])
+    labels = [tick.get_text() for tick in fig.axes[0].get_xticklabels()]
+    assert "Crown (n=1,151)" in labels
+    assert "missing (n=2,651)" in labels
+
+
 def test_numeric_plot_has_one_axes_per_column(full_xy):
     X, y = full_xy
     columns = ["relative_humidity", "wind_speed_kmh", "temperature_c", "log_assessment_ha"]
