@@ -8,7 +8,7 @@ speaking.
 | Segment | Content | Length | Speaker |
 |---|---|---|---|
 | A | Problem and client: the decision at the first assessment, false alarms against missed large fires | 1:00 | Navjot |
-| B | Dataset and leakage: 2006 to 2025 data, target definition, the 22 columns dropped for timing | 1:30 | Satyam |
+| B | Dataset and leakage: 2006 to 2025 data, target definition, the 24 columns dropped for timing | 1:30 | Satyam |
 | C | Pipeline, baselines and logistic regression | 1:30 | Jubayer |
 | D | Trees: Random Forest, Gradient Boosting, overfitting curve | 1:00 | Navjot |
 | E | SVC and k-NN: subset tuning, distance weighting, ties | 1:00 | Nikita |
