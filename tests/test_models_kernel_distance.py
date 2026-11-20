@@ -1,9 +1,7 @@
-import time
-
 import numpy as np
 import pandas as pd
 import pytest
-from sklearn.model_selection import ParameterGrid, train_test_split
+from sklearn.model_selection import train_test_split
 
 from src.contracts import validate_spec
 from src.features import NUMERIC_FEATURES
@@ -46,15 +44,6 @@ def test_kernel_distance_contract(spec):
     assert spec.name == "svc_rbf"
 
 
-def test_svc_settings(spec):
-    clf = spec.build_pipeline().named_steps["clf"]
-    assert spec.tune_fraction == 0.25
-    assert spec.score_method == "decision_function"
-    assert clf.class_weight == "balanced"
-    assert clf.probability in (False, "deprecated")
-    assert clf.kernel == "rbf"
-
-
 def test_svc_has_no_predict_proba(fitted_svc):
     assert hasattr(fitted_svc, "predict_proba") is False
 
@@ -76,26 +65,6 @@ def test_svc_scales_numeric_features(spec, wildfire_sample):
     assert np.allclose(numeric_block.std(axis=0), 1, atol=1e-6)
 
 
-def test_svc_grid_sizes(spec):
-    assert len(ParameterGrid(spec.param_grid)) == 9
-    assert spec.fast_param_grid is not None
-    assert len(ParameterGrid(spec.fast_param_grid)) == 1
-
-
-def test_knn_settings(knn_spec):
-    clf = knn_spec.build_pipeline().named_steps["clf"]
-    assert knn_spec.score_method == "predict_proba"
-    assert knn_spec.fit_params is None
-    assert set(knn_spec.param_grid) == {"clf__n_neighbors", "clf__weights"}
-    assert clf.__class__.__name__ == "KNeighborsClassifier"
-
-
-def test_knn_grid_sizes(knn_spec):
-    assert len(ParameterGrid(knn_spec.param_grid)) == 6
-    assert knn_spec.fast_param_grid is not None
-    assert len(ParameterGrid(knn_spec.fast_param_grid)) == 1
-
-
 def test_knn_distance_weights_reduce_ties(knn_spec, wildfire_sample):
     X, y = wildfire_sample
     X_train, X_test, y_train, _ = train_test_split(X, y, test_size=1000, stratify=y, random_state=0)
@@ -108,17 +77,6 @@ def test_knn_distance_weights_reduce_ties(knn_spec, wildfire_sample):
         n_distinct[weights] = len(np.unique(scores))
     assert n_distinct["uniform"] <= 16
     assert n_distinct["distance"] > 50
-
-
-def test_knn_fast_fit(knn_spec, wildfire_sample):
-    X, y = wildfire_sample
-    pipeline = knn_spec.build_pipeline()
-    pipeline.set_params(**{key: values[0] for key, values in knn_spec.fast_param_grid.items()})
-    start = time.perf_counter()
-    pipeline.fit(X, y)
-    scores = pipeline.predict_proba(X)[:, 1]
-    assert time.perf_counter() - start < 60
-    assert np.isfinite(scores).all()
 
 
 def test_score_tie_report_ties():

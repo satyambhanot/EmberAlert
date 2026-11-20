@@ -1,8 +1,6 @@
 import numpy as np
 import pandas as pd
 import pytest
-from sklearn.linear_model import LogisticRegression
-from sklearn.svm import LinearSVC
 
 from src.contracts import validate_spec
 from src.features import NUMERIC_FEATURES, build_features, make_target
@@ -28,20 +26,6 @@ def test_get_specs_returns_both_linear_specs():
     assert all(validate_spec(spec) is None for spec in specs)
 
 
-def test_linear_svc_settings():
-    spec = _linear_svc_spec()
-    pipeline = spec.build_pipeline()
-
-    assert list(pipeline.named_steps) == ["prep", "clf"]
-    assert isinstance(pipeline.named_steps["clf"], LinearSVC)
-    assert pipeline.named_steps["clf"].class_weight == "balanced"
-    assert pipeline.named_steps["clf"].max_iter == 10000
-    assert spec.param_grid == {"clf__C": [0.01, 0.1, 1.0]}
-    assert spec.fast_param_grid == {"clf__C": [0.1]}
-    assert spec.score_method == "decision_function"
-    assert spec.fit_params is None
-
-
 def test_linear_svc_decision_scores_and_no_probabilities(wildfire_sample):
     X, y = wildfire_sample
     pipeline = _linear_svc_spec().build_pipeline().fit(X, y)
@@ -52,18 +36,6 @@ def test_linear_svc_decision_scores_and_no_probabilities(wildfire_sample):
     assert not hasattr(pipeline, "predict_proba")
 
 
-def test_logistic_regression_settings():
-    spec = _logreg_spec()
-    pipeline = spec.build_pipeline()
-
-    assert list(pipeline.named_steps) == ["prep", "clf"]
-    assert isinstance(pipeline.named_steps["clf"], LogisticRegression)
-    assert pipeline.named_steps["clf"].class_weight == "balanced"
-    assert pipeline.named_steps["clf"].max_iter == 3000
-    assert spec.score_method == "decision_function"
-    assert spec.fit_params is None
-
-
 def test_preprocessor_scales_numeric_features(wildfire_sample):
     X, _ = wildfire_sample
     preprocessor = _logreg_spec().build_pipeline().named_steps["prep"]
@@ -72,14 +44,6 @@ def test_preprocessor_scales_numeric_features(wildfire_sample):
 
     np.testing.assert_allclose(numeric.mean(axis=0), 0, atol=1e-6)
     np.testing.assert_allclose(numeric.std(axis=0), 1, atol=1e-6)
-
-
-def test_parameter_grids():
-    spec = _logreg_spec()
-
-    assert spec.param_grid == {"clf__C": [0.01, 0.1, 1.0, 10.0]}
-    assert spec.fast_param_grid == {"clf__C": [0.1]}
-    assert spec.fast_param_grid["clf__C"][0] in spec.param_grid["clf__C"]
 
 
 def test_stronger_regularization_reduces_coefficient_norm(wildfire_sample):

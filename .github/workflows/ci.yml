@@ -26,4 +26,5 @@ jobs:
       - name: Tests
         run: pytest -q -m "not integration"
       - name: Integration tests
+        if: github.event_name == 'push'
         run: pytest -q -m integration

@@ -19,7 +19,7 @@ from sklearn.metrics import (
 from src.contracts import ModelResult
 from src.metrics import recall_at_budget
 
-# Okabe-Ito colours: every model stays visible on a white background and is distinguishable for colour-blind readers.
+# Okabe-Ito colors: every model stays visible on a white background and is distinguishable for color-blind readers.
 MODEL_COLORS = {
     "dummy": "#000000",
     "size_only_logreg": "#999999",
@@ -41,9 +41,10 @@ MODEL_LINESTYLES = {
     "svc_rbf": "-.",
 }
 SAVE_DPI = 150
+SavePath = Optional[Union[str, Path]]
 
 
-def finish_figure(fig: Figure, save_to: Optional[Union[str, Path]]) -> Figure:
+def finish_figure(fig: Figure, save_to: SavePath) -> Figure:
     """Tighten the layout and save the figure when a path is supplied."""
     fig.tight_layout()
     if save_to is not None:
@@ -56,7 +57,7 @@ def finish_figure(fig: Figure, save_to: Optional[Union[str, Path]]) -> Figure:
 def plot_pr_curves(
     results: Sequence[ModelResult],
     y_test: pd.Series,
-    save_to: Optional[Union[str, Path]] = None,
+    save_to: SavePath = None,
 ) -> Figure:
     """Plot test-set precision-recall curves with each model's average precision."""
     fig, ax = plt.subplots(figsize=(7, 5))
@@ -82,7 +83,7 @@ def plot_pr_curves(
 def plot_roc_curves(
     results: Sequence[ModelResult],
     y_test: pd.Series,
-    save_to: Optional[Union[str, Path]] = None,
+    save_to: SavePath = None,
 ) -> Figure:
     """Plot test-set ROC curves with each model's ROC AUC."""
     fig, ax = plt.subplots(figsize=(7, 5))
@@ -109,7 +110,7 @@ def plot_recall_vs_budget(
     results: Sequence[ModelResult],
     y_test: pd.Series,
     budgets: Optional[Sequence[float]] = None,
-    save_to: Optional[Union[str, Path]] = None,
+    save_to: SavePath = None,
 ) -> Figure:
     """Plot test recall across alert budgets, with guides at 5% and 10%."""
     if budgets is None:
@@ -145,7 +146,7 @@ def plot_confusion_matrix(
     test_scores: np.ndarray,
     cutoff: float,
     title: str,
-    save_to: Optional[Union[str, Path]] = None,
+    save_to: SavePath = None,
 ) -> Figure:
     """Plot the four confusion-matrix counts for a score cutoff."""
     predictions = np.asarray(test_scores) >= cutoff
@@ -175,7 +176,7 @@ def plot_confusion_matrix(
 
 def plot_cv_vs_test_ap(
     results: Sequence[ModelResult],
-    save_to: Optional[Union[str, Path]] = None,
+    save_to: SavePath = None,
 ) -> Figure:
     """Plot grouped out-of-fold and test average precision bars for every model."""
     positions = np.arange(len(results))
@@ -188,7 +189,7 @@ def plot_cv_vs_test_ap(
     ax.set_xticks(positions, [result.name for result in results], rotation=30, ha="right")
     ax.set_ylabel("Average Precision (AP)")
     ax.set_title("Out-of-Fold vs Test Average Precision")
-    # Neutral swatches: the bars take each model's colour, so the legend must not borrow the first model's.
+    # Neutral swatches: the bars take each model's color, so the legend must not borrow the first model's.
     ax.legend(
         handles=[Patch(color="#777777", alpha=0.55, label="Out-of-fold AP"), Patch(color="#777777", label="Test AP")]
     )
@@ -198,7 +199,7 @@ def plot_cv_vs_test_ap(
 
 def plot_permutation_importance(
     table: pd.DataFrame,
-    save_to: Optional[Union[str, Path]] = None,
+    save_to: SavePath = None,
     top_n: int = 10,
 ) -> Figure:
     """Plot the largest permutation importances with their standard deviations."""
@@ -223,13 +224,13 @@ def plot_permutation_importance(
 
 def plot_coefficients(
     table: pd.DataFrame,
-    save_to: Optional[Union[str, Path]] = None,
+    save_to: SavePath = None,
     top_n: int = 10,
 ) -> Figure:
-    """Plot the largest model coefficients (by absolute size), coloured by sign.
+    """Plot the largest model coefficients (by absolute size), colored by sign.
 
     ``table`` needs the columns ``feature`` and ``coefficient``, for example from ``explain_logreg``. Numeric inputs are
-    standardised, so a coefficient is the change in log-odds for a one-standard-deviation increase.
+    standardized, so a coefficient is the change in log-odds for a one-standard-deviation increase.
     """
     if top_n < 1:
         raise ValueError("top_n must be at least 1")

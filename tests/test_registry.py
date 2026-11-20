@@ -3,6 +3,7 @@ import itertools
 import textwrap
 
 import pytest
+from sklearn.model_selection import ParameterGrid
 
 from src.registry import discover_specs
 
@@ -106,3 +107,17 @@ def test_real_models_package_is_discovered():
         "random_forest",
         "svc_rbf",
     ]
+
+
+GRID_SIZES = {"linear_svc": 3, "logreg": 4, "random_forest": 9, "gradient_boosting": 8, "svc_rbf": 9, "knn": 6}
+
+
+def test_real_models_grids_have_the_expected_size_and_the_fast_grid_is_inside_them():
+    for spec in discover_specs():
+        if spec.family == "baseline":
+            assert spec.param_grid == {}
+            continue
+        assert len(ParameterGrid(spec.param_grid)) == GRID_SIZES[spec.name]
+        assert len(ParameterGrid(spec.fast_param_grid)) == 1
+        fast_point = {key: values[0] for key, values in spec.fast_param_grid.items()}
+        assert fast_point in list(ParameterGrid(spec.param_grid))

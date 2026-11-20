@@ -45,7 +45,7 @@ def get_specs() -> list[ModelSpec]:
 def explain_logreg(fitted: Pipeline, top_n: int = 15) -> pd.DataFrame:
     """Largest coefficients and odds ratios, sorted by absolute size.
 
-    Inputs are standardised, so the numeric coefficients are comparable.
+    Inputs are standardized, so the numeric coefficients are comparable.
     """
     feature_names = fitted.named_steps["prep"].get_feature_names_out()
     feature_names = [name.removeprefix("num__").removeprefix("cat__") for name in feature_names]
