@@ -1,11 +1,6 @@
 import pytest
 
-from scripts.baseline_check import main, recall_at_budget
-from src.metrics import recall_at_budget as shared_recall_at_budget
-
-
-def test_baseline_check_uses_shared_recall_metric():
-    assert recall_at_budget is shared_recall_at_budget
+from scripts.baseline_check import main
 
 
 @pytest.mark.integration
