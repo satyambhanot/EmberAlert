@@ -32,7 +32,7 @@ We compare two linear and four non-linear classifiers against two simple baselin
 ├── data/                    # the dataset, its data dictionary, and where it comes from
 ├── results/                 # final tuned parameters and metric tables written by the notebook
 │   └── chronological/       # the same models trained on 2006-2021 and tested on 2022-2025
-├── docs/                    # proposal, report, video plan, notes
+├── docs/                    # proposal (v5, as submitted), report, video plan, deviations log
 └── figures/                 # plots saved by the notebook
 ```
 
