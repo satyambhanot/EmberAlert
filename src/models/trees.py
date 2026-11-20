@@ -1,8 +1,6 @@
 """Random Forest and Gradient Boosting specs, plus the tree diagnostics.
 
-Gradient Boosting has no ``class_weight``, so it uses balanced sample weights. Tuning its 8-combination grid with
-5-fold cross-validation on the 22,262-row training split took 203.6 s on one core and 38.5 s on all cores (best CV AP
-0.6255).
+Gradient Boosting has no ``class_weight``, so it gets balanced sample weights instead.
 """
 
 from typing import Optional

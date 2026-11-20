@@ -31,12 +31,7 @@ def _read_params(path: Path) -> dict:
 
 
 def _tuned_from_saved(spec: ModelSpec, saved: dict, path: Path) -> TunedModel:
-    """Build a ``TunedModel`` from saved parameters, without any search.
-
-    Raises:
-        FileNotFoundError: If the parameter file does not exist.
-        ValueError: If the file has no entry for this model.
-    """
+    """Build a ``TunedModel`` from the saved parameters. Raises if the file or this model's entry is missing."""
     if not path.exists():
         raise FileNotFoundError(f"{path} not found. Run once with run_tuning=True to create it.")
     if spec.name not in saved:
@@ -132,29 +127,11 @@ def run_all(
     run_tuning: bool = True,
     results_dir: Union[str, Path] = "results",
 ) -> List[ModelResult]:
-    """Compare all models on the same split and save the results.
+    """Compare all models on the same split, write the result tables and return one ``ModelResult`` per spec.
 
-    With ``run_tuning=True`` every model is tuned and its best parameters are written to ``best_params.json`` (models
-    not in ``specs`` keep their saved entries). With ``run_tuning=False`` the saved parameters are used and no search
-    runs. Either way the function writes ``cv_summary.csv`` and ``test_metrics.csv`` to ``results_dir``.
-
-    Args:
-        specs: The models to compare.
-        X_train: Training features.
-        y_train: Training target.
-        X_test: Test features. They are used only for the final evaluation.
-        y_test: Test target.
-        cv: Cross-validation splitter, for example from ``src.splits.make_cv``.
-        fast: Search only each model's one-combination fast grid. Meant for quick checks, not for the final numbers.
-        run_tuning: Tune the models (True) or read ``best_params.json`` (False).
-        results_dir: Folder for the result files. It is created if needed.
-
-    Returns:
-        One ``ModelResult`` per spec, in the same order as ``specs``.
-
-    Raises:
-        FileNotFoundError: If ``run_tuning`` is False and ``best_params.json`` does not exist.
-        ValueError: If ``run_tuning`` is False and the file has no entry for one of the models.
+    ``run_tuning=True`` tunes every model and saves its settings to ``best_params.json`` (models not in ``specs`` keep
+    their entries); ``False`` reads that file and runs no search, and raises if it lacks a model. ``fast`` is for quick
+    checks, not final numbers. ``cv`` comes from ``src.splits.make_cv``; ``X_test`` is used only for the final scores.
     """
     results_path = Path(results_dir)
     results_path.mkdir(parents=True, exist_ok=True)
