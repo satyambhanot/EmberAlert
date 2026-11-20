@@ -1,16 +1,12 @@
-"""Distance-based model specifications: SVC with an RBF kernel and k-nearest neighbours.
+"""Distance-based models: SVC with an RBF kernel and k-nearest neighbours.
 
-The kernel trick lets an SVM separate classes with a curved boundary by comparing rows through a similarity function
-(here the RBF kernel) instead of building new features. Both models depend on distances between rows, so a column
-with a large range dominates them unless every numeric column is scaled first.
+Both depend on distances between rows, so the numeric columns are scaled.
 
-SVC training time grows at least quadratically with the number of rows, so ``tune_fraction`` makes the grid search
-run on a stratified quarter of the training set; the best setting is then refitted on all of it. A prototype on the
-real data took about 9 s for the search and about 26 s for five out-of-fold fits.
+SVC training time grows at least quadratically with the number of rows, so ``tune_fraction`` runs its grid search on a
+stratified quarter of the training set; the best setting is then refitted on all of it.
 
-k-NN has no ``class_weight``. Its scores are fractions of neighbours (for example 3 of 15), so many rows share the
-same score and tie. ``weights="distance"`` weights each neighbour by the inverse of its distance, which reduces the
-ties.
+k-NN has no ``class_weight``. Its scores are fractions of neighbours (for example 3 of 15), so many rows tie;
+``weights="distance"`` reduces the ties.
 """
 
 import numpy as np
@@ -85,20 +81,9 @@ def get_specs() -> list[ModelSpec]:
 
 
 def score_tie_report(scores) -> dict:
-    """Summarise how many rows share the same score.
+    """Count tied scores: ``n_rows``, ``n_distinct`` and ``largest_tie_share`` (raises if ``scores`` is empty).
 
-    Tied scores explain why a 90th-percentile cutoff can flag more or fewer than 10% of rows: every row at or above
-    the cutoff is flagged, so a large tie at the cutoff moves the flagged share.
-
-    Args:
-        scores: A list or array of model scores.
-
-    Returns:
-        A dict with ``n_rows`` (number of scores), ``n_distinct`` (number of distinct values) and
-        ``largest_tie_share`` (share of rows holding the most common value).
-
-    Raises:
-        ValueError: If ``scores`` is empty.
+    A large tie at the cutoff moves the flagged share away from the budget, because every row at or above it is flagged.
     """
     values = np.asarray(scores).ravel()
     if values.size == 0:
@@ -112,20 +97,10 @@ def score_tie_report(scores) -> dict:
 
 
 def svc_subset_check(X, y, cv, fractions=(0.25, 0.5)) -> pd.DataFrame:
-    """Check that tuning the SVC on a subset of the rows picks the same settings as tuning on more rows.
+    """Search the SVC grid on each share of the rows to see if the chosen settings change.
 
-    For each fraction, a stratified subset of the rows is drawn (seed 0) and the SVC grid is searched on it with a
-    plain ``GridSearchCV`` scored by average precision. A fraction of 1 uses every row. This does not use
-    ``src.tuning``, so it is an independent check of that shortcut.
-
-    Args:
-        X: Feature matrix.
-        y: Binary target series.
-        cv: Cross-validation splitter, for example from ``src.splits.make_cv``.
-        fractions: Share of the rows to tune on, each in (0, 1].
-
-    Returns:
-        One row per fraction, in the order given, with columns ``fraction``, ``best_params`` and ``best_cv_ap``.
+    Uses a plain ``GridSearchCV`` rather than ``src.tuning``, so it is an independent check of the 25% shortcut.
+    Returns one row per fraction with ``fraction``, ``best_params`` and ``best_cv_ap``.
     """
     spec = _svc_spec()
     rows = []
