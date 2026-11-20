@@ -49,7 +49,6 @@ def _svc_spec() -> ModelSpec:
             "clf__gamma": ["scale"],
         },
         score_method="decision_function",
-        fit_params=None,
         tune_fraction=0.25,
     )
 
@@ -77,7 +76,6 @@ def _knn_spec() -> ModelSpec:
             "clf__weights": ["distance"],
         },
         score_method="predict_proba",
-        fit_params=None,
     )
 
 

@@ -43,7 +43,7 @@ MODEL_LINESTYLES = {
 SAVE_DPI = 150
 
 
-def _finish(fig: Figure, save_to: Optional[Union[str, Path]]) -> Figure:
+def finish_figure(fig: Figure, save_to: Optional[Union[str, Path]]) -> Figure:
     """Tighten the layout and save the figure when a path is supplied."""
     fig.tight_layout()
     if save_to is not None:
@@ -76,7 +76,7 @@ def plot_pr_curves(
     ax.set_title("Precision-Recall Curves")
     ax.legend()
     ax.grid(True, linestyle=":", alpha=0.4)
-    return _finish(fig, save_to)
+    return finish_figure(fig, save_to)
 
 
 def plot_roc_curves(
@@ -102,7 +102,7 @@ def plot_roc_curves(
     ax.set_title("ROC Curves")
     ax.legend()
     ax.grid(True, linestyle=":", alpha=0.4)
-    return _finish(fig, save_to)
+    return finish_figure(fig, save_to)
 
 
 def plot_recall_vs_budget(
@@ -137,7 +137,7 @@ def plot_recall_vs_budget(
     ax.set_title("Recall at Alert Budgets")
     ax.legend()
     ax.grid(True, linestyle=":", alpha=0.4)
-    return _finish(fig, save_to)
+    return finish_figure(fig, save_to)
 
 
 def plot_confusion_matrix(
@@ -170,7 +170,7 @@ def plot_confusion_matrix(
     ax.set_ylabel("Actual")
     ax.set_title(title)
     fig.colorbar(image, ax=ax, label="Fire count")
-    return _finish(fig, save_to)
+    return finish_figure(fig, save_to)
 
 
 def plot_cv_vs_test_ap(
@@ -193,7 +193,7 @@ def plot_cv_vs_test_ap(
         handles=[Patch(color="#777777", alpha=0.55, label="Out-of-fold AP"), Patch(color="#777777", label="Test AP")]
     )
     ax.grid(axis="y", linestyle=":", alpha=0.4)
-    return _finish(fig, save_to)
+    return finish_figure(fig, save_to)
 
 
 def plot_permutation_importance(
@@ -218,7 +218,7 @@ def plot_permutation_importance(
     ax.set_ylabel("Feature")
     ax.set_title("Permutation Importance")
     ax.grid(axis="x", linestyle=":", alpha=0.4)
-    return _finish(fig, save_to)
+    return finish_figure(fig, save_to)
 
 
 def plot_coefficients(
@@ -246,4 +246,4 @@ def plot_coefficients(
     ax.set_ylabel("Feature")
     ax.set_title("Logistic Regression: Largest Coefficients")
     ax.grid(axis="x", linestyle=":", alpha=0.4)
-    return _finish(fig, save_to)
+    return finish_figure(fig, save_to)

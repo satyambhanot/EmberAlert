@@ -47,7 +47,6 @@ def _random_forest_spec() -> ModelSpec:
             "clf__min_samples_leaf": [3],
         },
         score_method="predict_proba",
-        fit_params=None,
     )
 
 

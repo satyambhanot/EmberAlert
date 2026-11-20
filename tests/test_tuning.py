@@ -15,7 +15,7 @@ from sklearn.utils.class_weight import compute_sample_weight
 from src.contracts import ModelSpec
 from src.features import build_preprocessor
 from src.splits import make_cv
-from src.tuning import TunedModel, fit_final, oof_scores, score, stratified_subsample, tune
+from src.tuning import TunedModel, fit_final, oof_scores, score, stratified_subsample, tune, tuned_from_params
 
 
 def _make_logreg_spec(**overrides):
@@ -145,9 +145,7 @@ def test_tune_computes_fit_params_on_the_rows_it_searches(wildfire_sample):
 
     result = tune(spec, X, y, cv=make_cv(n_splits=3), fast=False)
 
-    # validate_spec also calls fit_params once, on a two-row sample.
-    assert received_sizes[-1] == 1500
-    assert len(received_sizes) == 2
+    assert received_sizes == [1500]
     assert result.best_params["clf__C"] in [0.1, 1.0]
 
 
@@ -300,3 +298,12 @@ def test_fit_final_returns_fitted_pipeline_and_can_score(wildfire_sample):
     scores = score(spec, fitted, X.iloc[:15])
     assert scores.shape == (15,)
     assert not np.isnan(scores).any()
+
+
+def test_tuned_from_params_sets_the_params_without_searching():
+    spec = _make_logreg_spec()
+    tuned = tuned_from_params(spec, {"clf__C": 10.0})
+    assert tuned.best_params == {"clf__C": 10.0}
+    assert tuned.estimator.get_params()["clf__C"] == 10.0
+    assert np.isnan(tuned.best_cv_ap)
+    assert not hasattr(tuned.estimator.named_steps["clf"], "coef_")

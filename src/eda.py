@@ -7,16 +7,9 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 
+from src.plots import finish_figure
+
 SIZE_CLASSES = ["A", "B", "C", "D", "E"]
-SAVE_DPI = 150
-
-
-def _finish(fig, save_to):
-    """Tighten the layout and save the figure if a path was given."""
-    fig.tight_layout()
-    if save_to is not None:
-        fig.savefig(save_to, dpi=SAVE_DPI)
-    return fig
 
 
 def class_balance_table(raw):
@@ -34,7 +27,7 @@ def plot_missing_values(X, save_to=None):
     ax.set_xlabel("% missing")
     ax.set_title("Missing values by feature")
     ax.invert_yaxis()
-    return _finish(fig, save_to)
+    return finish_figure(fig, save_to)
 
 
 def plot_large_rate_by_category(X, y, columns, save_to=None):
@@ -54,7 +47,7 @@ def plot_large_rate_by_category(X, y, columns, save_to=None):
         ax.set_title(f"Large-fire rate by {col}")
         ax.set_ylabel("% large")
         ax.legend()
-    return _finish(fig, save_to)
+    return finish_figure(fig, save_to)
 
 
 def plot_numeric_by_class(X, y, columns, save_to=None):
@@ -65,4 +58,4 @@ def plot_numeric_by_class(X, y, columns, save_to=None):
         ax.set_xticks([0, 1], ["small", "large"])
         ax.set_xlabel("")
         ax.set_title(col)
-    return _finish(fig, save_to)
+    return finish_figure(fig, save_to)

@@ -21,7 +21,7 @@ from src.features import build_features, load_raw_data, make_target
 from src.models.kernel_distance import svc_subset_check
 from src.models.linear import explain_logreg
 from src.models.trees import tree_overfitting_curve
-from src.tuning import TunedModel, fit_final
+from src.tuning import fit_final, tuned_from_params
 
 RESULTS_DIR = Path("results")
 
@@ -34,7 +34,7 @@ def main() -> None:
 
     spec = next(spec for spec in registry.discover_specs() if spec.name == "logreg")
     best_params = json.loads((RESULTS_DIR / "best_params.json").read_text())["logreg"]
-    tuned = TunedModel(spec, best_params, float("nan"), spec.build_pipeline().set_params(**best_params))
+    tuned = tuned_from_params(spec, best_params)
     print("Logistic Regression coefficients:")
     print(explain_logreg(fit_final(tuned, X_train, y_train)).round(2).to_string(index=False))
 

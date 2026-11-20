@@ -12,10 +12,10 @@ from typing import Any, List, Union
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from src.contracts import ModelResult, ModelSpec, validate_spec
+from src.contracts import ModelResult, ModelSpec
 from src.metrics import alert_cutoff, flagged_share, precision_at_budget, recall_at_budget
 from src.stats import bootstrap_ci
-from src.tuning import TunedModel, fit_final, oof_scores, score, tune
+from src.tuning import TunedModel, fit_final, oof_scores, score, tune, tuned_from_params
 
 logger = logging.getLogger(__name__)
 
@@ -41,13 +41,7 @@ def _tuned_from_saved(spec: ModelSpec, saved: dict, path: Path) -> TunedModel:
         raise FileNotFoundError(f"{path} not found. Run once with run_tuning=True to create it.")
     if spec.name not in saved:
         raise ValueError(f"{path} has no saved parameters for '{spec.name}'. Run with run_tuning=True to add them.")
-    best_params = saved[spec.name]
-    return TunedModel(
-        spec=spec,
-        best_params=best_params,
-        best_cv_ap=float("nan"),
-        estimator=spec.build_pipeline().set_params(**best_params),
-    )
+    return tuned_from_params(spec, saved[spec.name])
 
 
 def _recall_ci(y_test: pd.Series, test_scores, budget: float) -> tuple:
@@ -169,7 +163,6 @@ def run_all(
 
     results: List[ModelResult] = []
     for spec in specs:
-        validate_spec(spec)
         logger.info("Model %s (%s)", spec.name, spec.family)
         if run_tuning:
             tuned = tune(spec, X_train, y_train, cv=cv, fast=fast)
