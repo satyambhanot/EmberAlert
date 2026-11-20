@@ -161,23 +161,19 @@ def build_features(raw):
     return X[CATEGORICAL_FEATURES + NUMERIC_FEATURES]
 
 
-def build_preprocessor(scale_numeric=True, missing_as_category=True):
+def build_preprocessor(scale_numeric=True):
     """The ColumnTransformer every model shares.
 
     Numeric columns get median imputation, plus scaling when ``scale_numeric`` is True (logistic regression, SVC and
-    k-NN need it, trees do not). Categorical columns turn missing values into their own "missing" category (or the
-    most frequent one if ``missing_as_category`` is False) and are one-hot encoded. Categories seen fewer than 20
-    times are grouped, and categories never seen in training are ignored.
+    k-NN need it, trees do not). Categorical columns turn missing values into their own "missing" category and are
+    one-hot encoded. Categories seen fewer than 20 times are grouped, and categories never seen in training are
+    ignored.
     """
     numeric_steps = [SimpleImputer(strategy="median")]
     if scale_numeric:
         numeric_steps.append(StandardScaler())
-    if missing_as_category:
-        categorical_imputer = SimpleImputer(strategy="constant", fill_value="missing")
-    else:
-        categorical_imputer = SimpleImputer(strategy="most_frequent")
     categorical_pipeline = make_pipeline(
-        categorical_imputer,
+        SimpleImputer(strategy="constant", fill_value="missing"),
         OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=20),
     )
     return ColumnTransformer(

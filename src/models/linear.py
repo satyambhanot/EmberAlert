@@ -25,7 +25,6 @@ def get_specs() -> list[ModelSpec]:
             param_grid={"clf__C": [0.01, 0.1, 1.0]},
             fast_param_grid={"clf__C": [0.1]},
             score_method="decision_function",
-            fit_params=None,
         ),
         ModelSpec(
             name="logreg",
@@ -39,7 +38,6 @@ def get_specs() -> list[ModelSpec]:
             param_grid={"clf__C": [0.01, 0.1, 1.0, 10.0]},
             fast_param_grid={"clf__C": [0.1]},
             score_method="decision_function",
-            fit_params=None,
         ),
     ]
 

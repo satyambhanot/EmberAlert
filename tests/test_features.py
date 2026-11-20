@@ -124,18 +124,12 @@ def test_real_data_counts(raw_full):
     assert X["fuel_type"].isna().mean() == pytest.approx(0.279, abs=0.001)
 
 
-def test_preprocessor_default_is_unchanged(wildfire_sample):
+def test_preprocessor_output_shape(wildfire_sample):
     X, _ = wildfire_sample
-    default = build_preprocessor().fit_transform(X)
-    explicit = build_preprocessor(missing_as_category=True).fit_transform(X)
-    assert default.shape == (3000, 78)  # was 80 with the removed cause_group feature
-    assert (default != explicit).nnz == 0
+    assert build_preprocessor().fit_transform(X).shape == (3000, 78)  # was 80 with the removed cause_group feature
 
 
-def test_preprocessor_without_missing_category(wildfire_sample):
+def test_preprocessor_gives_missing_categories_their_own_column(wildfire_sample):
     X, _ = wildfire_sample
-    prep = build_preprocessor(missing_as_category=False)
-    out = prep.fit_transform(X)
-    assert not any("missing" in name for name in prep.get_feature_names_out())
-    dense = out.toarray() if hasattr(out, "toarray") else out
-    assert not np.isnan(dense).any()
+    prep = build_preprocessor().fit(X)
+    assert any(name.endswith("_missing") for name in prep.get_feature_names_out())

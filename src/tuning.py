@@ -13,7 +13,7 @@ from sklearn.base import clone
 from sklearn.model_selection import GridSearchCV, train_test_split
 from sklearn.pipeline import Pipeline
 
-from src.contracts import ModelSpec, validate_spec
+from src.contracts import ModelSpec
 
 
 @dataclass(frozen=True)
@@ -31,6 +31,19 @@ class TunedModel:
     best_params: dict
     best_cv_ap: float
     estimator: Pipeline
+
+
+def tuned_from_params(spec: ModelSpec, best_params: dict) -> TunedModel:
+    """Wrap known settings (for example saved ones) in a ``TunedModel``, without any search.
+
+    ``best_cv_ap`` is NaN because nothing was scored. ``best_params`` may be empty.
+    """
+    return TunedModel(
+        spec=spec,
+        best_params=best_params,
+        best_cv_ap=float("nan"),
+        estimator=spec.build_pipeline().set_params(**best_params),
+    )
 
 
 def stratified_subsample(
@@ -85,23 +98,12 @@ def tune(
     Returns:
         A ``TunedModel``. If the grid is empty, no search runs.
     """
-    validate_spec(spec)
-
     grid = spec.fast_param_grid if (fast and spec.fast_param_grid is not None) else spec.param_grid
 
     if not grid:
-        return TunedModel(
-            spec=spec,
-            best_params={},
-            best_cv_ap=float(np.nan),
-            estimator=spec.build_pipeline(),
-        )
+        return tuned_from_params(spec, {})
 
-    if spec.tune_fraction < 1.0:
-        X_search, y_search = stratified_subsample(X, y, fraction=spec.tune_fraction, random_state=0)
-    else:
-        X_search, y_search = X, y
-
+    X_search, y_search = stratified_subsample(X, y, fraction=spec.tune_fraction, random_state=0)
     fit_params = spec.fit_params(y_search) if spec.fit_params is not None else {}
 
     searcher = GridSearchCV(
@@ -136,12 +138,7 @@ def score(spec: ModelSpec, fitted: Pipeline, X: pd.DataFrame) -> np.ndarray:
         One score per row. For ``predict_proba`` this is the probability of a large fire (column 1).
     """
     scores = getattr(fitted, spec.score_method)(X)
-    if isinstance(scores, (pd.DataFrame, pd.Series)):
-        scores = scores.to_numpy()
-    scores = np.asarray(scores)
-    if scores.ndim == 2:
-        return scores[:, 1]
-    return scores
+    return scores[:, 1] if scores.ndim == 2 else scores
 
 
 def oof_scores(tuned: TunedModel, X: pd.DataFrame, y: pd.Series, cv: Any) -> np.ndarray:
