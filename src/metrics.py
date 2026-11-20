@@ -6,6 +6,9 @@ halves to even, so 25 rows at a 10% budget flag 2.
 
 import numpy as np
 
+ALERT_BUDGET = 0.10  # the share of fires we can follow up, from the proposal
+TIGHT_BUDGET = 0.05
+
 
 def _flagged_order(score, budget):
     """Return the row positions of the flagged fires: the ``round(budget * n)`` highest scores, ties by row order."""
@@ -31,7 +34,7 @@ def precision_at_budget(y, score, budget):
     return float(targets[flagged].sum() / len(flagged))
 
 
-def alert_cutoff(oof, budget=0.10):
+def alert_cutoff(oof, budget=ALERT_BUDGET):
     """Score cutoff that flags about ``budget`` of the fires, taken from out-of-fold scores.
 
     It is computed once on the training out-of-fold scores and applied unchanged to the test scores, so the test set

@@ -82,3 +82,7 @@ def test_missing_dataset_is_reported(repo):
 def test_main_builds_the_zip_when_complete(repo):
     main(repo)
     assert (repo / "submission/EmberAlert_Group12.zip").is_file()
+
+
+def test_a_folder_that_is_not_a_git_repository_is_reported(tmp_path):
+    assert any("not a git repository" in p for p in check_inputs(tmp_path))

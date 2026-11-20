@@ -232,7 +232,7 @@ def test_oof_scores_computes_weights_for_each_training_fold(wildfire_sample):
 
     expected = [y.iloc[train_idx] for train_idx, _ in cv.split(X, y)]
     assert len(received) == 5
-    for got, want in zip(received, expected):
+    for got, want in zip(received, expected, strict=True):
         assert got.index.equals(want.index)
 
 

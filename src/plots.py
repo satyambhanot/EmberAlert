@@ -1,7 +1,7 @@
 """Model evaluation plots used by the notebook and report."""
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional, Sequence, Union
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -17,7 +17,7 @@ from sklearn.metrics import (
 )
 
 from src.contracts import ModelResult
-from src.metrics import recall_at_budget
+from src.metrics import ALERT_BUDGET, TIGHT_BUDGET, recall_at_budget
 
 # Okabe-Ito colors: every model stays visible on a white background and is distinguishable for color-blind readers.
 MODEL_COLORS = {
@@ -41,7 +41,7 @@ MODEL_LINESTYLES = {
     "svc_rbf": "-.",
 }
 SAVE_DPI = 150
-SavePath = Optional[Union[str, Path]]
+SavePath = str | Path | None
 
 
 def finish_figure(fig: Figure, save_to: SavePath) -> Figure:
@@ -109,7 +109,7 @@ def plot_roc_curves(
 def plot_recall_vs_budget(
     results: Sequence[ModelResult],
     y_test: pd.Series,
-    budgets: Optional[Sequence[float]] = None,
+    budgets: Sequence[float] | None = None,
     save_to: SavePath = None,
 ) -> Figure:
     """Plot test recall across alert budgets, with guides at 5% and 10%."""
@@ -129,8 +129,8 @@ def plot_recall_vs_budget(
             linestyle=MODEL_LINESTYLES[result.name],
             label=result.name,
         )
-    ax.axvline(0.05, color="#555555", linestyle="--", linewidth=1)
-    ax.axvline(0.10, color="#555555", linestyle="--", linewidth=1)
+    ax.axvline(TIGHT_BUDGET, color="#555555", linestyle="--", linewidth=1)
+    ax.axvline(ALERT_BUDGET, color="#555555", linestyle="--", linewidth=1)
     ax.set_xlim(0, max(0.30, float(budgets.max(initial=0))))
     ax.set_ylim(0, 1.02)
     ax.set_xlabel("Share of Fires Flagged")

@@ -5,6 +5,9 @@ import pandas as pd
 
 from src.contracts import ModelResult, ModelSpec
 
+RECALL_10_TARGET = 0.80  # from the proposal
+RECALL_5_TARGET = 0.65  # our own second target, see docs/DEVIATIONS.md
+
 COMPARISON_COLUMNS = [
     "model",
     "family",
@@ -60,8 +63,8 @@ def check_success_criteria(table: pd.DataFrame) -> dict:
     return {
         "best_model": best["model"],
         "beats_baselines_ap": best_test_ap > baseline_best_ap,
-        "recall10_ok": best_recall_10 >= 0.80,
-        "recall5_ok": best_recall_5 >= 0.65,
+        "recall10_ok": best_recall_10 >= RECALL_10_TARGET,
+        "recall5_ok": best_recall_5 >= RECALL_5_TARGET,
         "best_test_ap": best_test_ap,
         "baseline_best_ap": baseline_best_ap,
         "best_recall_10": best_recall_10,

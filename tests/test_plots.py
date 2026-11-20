@@ -48,7 +48,7 @@ def _results():
             test_scores=score,
         )
         for index, (name, family, score) in enumerate(
-            zip(["dummy", "logreg", "gradient_boosting"], ["baseline", "linear", "non-linear"], scores)
+            zip(["dummy", "logreg", "gradient_boosting"], ["baseline", "linear", "non-linear"], scores, strict=True)
         )
     ]
     return y_test, results
@@ -155,3 +155,9 @@ def test_coefficient_plot_keeps_the_largest_by_absolute_size_and_colors_by_sign(
 def test_coefficient_plot_rejects_a_non_positive_top_n():
     with pytest.raises(ValueError):
         plot_coefficients(pd.DataFrame({"feature": ["a"], "coefficient": [1.0]}), top_n=0)
+
+
+def test_permutation_plot_rejects_a_non_positive_top_n():
+    table = pd.DataFrame({"feature": ["a"], "importance_mean": [0.1], "importance_std": [0.01]})
+    with pytest.raises(ValueError, match="top_n"):
+        plot_permutation_importance(table, top_n=0)

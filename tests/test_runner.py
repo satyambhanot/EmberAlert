@@ -275,7 +275,7 @@ def test_run_all_determinism(train_test_split_sample, tmp_path):
         results_dir=dir2,
     )
 
-    for r1, r2 in zip(res1, res2):
+    for r1, r2 in zip(res1, res2, strict=True):
         assert r1.name == r2.name
         assert r1.oof_ap == pytest.approx(r2.oof_ap)
         assert r1.train_ap == pytest.approx(r2.train_ap)
