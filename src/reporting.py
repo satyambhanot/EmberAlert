@@ -1,8 +1,9 @@
 """Model comparison and success-criteria reporting helpers."""
 
+import numpy as np
 import pandas as pd
 
-from src.contracts import ModelResult
+from src.contracts import ModelResult, ModelSpec
 
 COMPARISON_COLUMNS = [
     "model",
@@ -66,3 +67,30 @@ def check_success_criteria(table: pd.DataFrame) -> dict:
         "best_recall_10": best_recall_10,
         "best_recall_5": best_recall_5,
     }
+
+
+def training_summary(results: list[ModelResult], specs: list[ModelSpec], names: list[str]) -> pd.DataFrame:
+    """Settings and training-side scores of the named models, in the order given. No test-set numbers.
+
+    ``grid size`` is the number of settings tried (1 means nothing was tuned), ``tuned on`` is the share of the training
+    rows the search used, and the two AP columns are the training and the out-of-fold average precision.
+    """
+    results_by_name = {result.name: result for result in results}
+    specs_by_name = {spec.name: spec for spec in specs}
+    rows = []
+    for name in names:
+        result, spec = results_by_name[name], specs_by_name[name]
+        rows.append(
+            {
+                "model": name,
+                "grid size": int(np.prod([len(values) for values in spec.param_grid.values()])),
+                "tuned on": f"{spec.tune_fraction:.0%} of rows" if spec.param_grid else "not tuned",
+                "chosen settings": ", ".join(
+                    f"{key.removeprefix('clf__')}={value}" for key, value in result.best_params.items()
+                )
+                or "none",
+                "train AP": result.train_ap,
+                "out-of-fold AP": result.oof_ap,
+            }
+        )
+    return pd.DataFrame(rows)

@@ -219,3 +219,31 @@ def plot_permutation_importance(
     ax.set_title("Permutation Importance")
     ax.grid(axis="x", linestyle=":", alpha=0.4)
     return _finish(fig, save_to)
+
+
+def plot_coefficients(
+    table: pd.DataFrame,
+    save_to: Optional[Union[str, Path]] = None,
+    top_n: int = 10,
+) -> Figure:
+    """Plot the largest model coefficients (by absolute size), coloured by sign.
+
+    ``table`` needs the columns ``feature`` and ``coefficient``, for example from ``explain_logreg``. Numeric inputs are
+    standardised, so a coefficient is the change in log-odds for a one-standard-deviation increase.
+    """
+    if top_n < 1:
+        raise ValueError("top_n must be at least 1")
+    top = table.reindex(table["coefficient"].abs().sort_values(ascending=False).index).head(top_n)
+    top = top.sort_values("coefficient")
+    fig, ax = plt.subplots(figsize=(8, max(4, 0.4 * len(top))))
+    ax.barh(
+        top["feature"],
+        top["coefficient"],
+        color=["#0072B2" if value > 0 else "#D55E00" for value in top["coefficient"]],
+    )
+    ax.axvline(0, color="#555555", linewidth=1)
+    ax.set_xlabel("Coefficient (change in log-odds)")
+    ax.set_ylabel("Feature")
+    ax.set_title("Logistic Regression: Largest Coefficients")
+    ax.grid(axis="x", linestyle=":", alpha=0.4)
+    return _finish(fig, save_to)
