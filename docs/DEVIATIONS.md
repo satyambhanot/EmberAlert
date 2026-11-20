@@ -31,7 +31,7 @@ categorical, 9 numeric) instead of 19.
 Proposal v5 only describes a random stratified 80/20 split. Big fire seasons cluster in time, so a random split can
 put the same season in both the training and the test set. `chronological_split` in `src/splits.py` offers a second
 view: train on fires from 2006 to 2021 (22,913 fires, 627 large) and test on 2022 to 2025 (4,915 fires, 305 large). It
-is an additional robustness check on the final models, not a replacement for the main split.
+is an extra check on the final models, not a replacement for the main split.
 
 **Result.** `python scripts/chronological_check.py` refits all eight models with their saved settings (no new search)
 and writes `results/chronological/`. Every non-baseline model still finds at least 80% of the large fires in the top
@@ -39,11 +39,11 @@ and writes `results/chronological/`. Every non-baseline model still finds at lea
 0.733 to 0.735), and Gradient Boosting falls to 0.687. Later fires are 6.2% large against 3.3% in the random split, so
 AP is not comparable between the two splits, only the order and the recall are.
 
-## LinearSVC (stretch comparison)
+## LinearSVC (extra comparison)
 
-Proposal v5 specifies one linear model, Logistic Regression. We added a scaled, class-balanced `LinearSVC` as a
-stretch comparison to check whether the linear-model choice changes performance. Its decision scores are used because
-`LinearSVC` does not provide probabilities; `C` is searched over 0.01, 0.1, and 1.0 (with 0.1 in the fast grid).
+Proposal v5 specifies one linear model, Logistic Regression. We added a scaled, class-balanced `LinearSVC` to
+check whether the linear-model choice changes performance. Its decision scores are used because `LinearSVC` does not
+provide probabilities; `C` is searched over 0.01, 0.1 and 1.0.
 
 **Result.** The search chose `C = 0.01`, the smallest value in the grid. `LinearSVC` reaches an out-of-fold AP of 0.629
 and a test AP of 0.601 (recall 0.860 at a 10% budget), against 0.625, 0.599 and 0.866 for Logistic Regression. The two
