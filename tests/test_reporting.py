@@ -1,7 +1,7 @@
 import pytest
 
-from src.contracts import ModelResult
-from src.reporting import COMPARISON_COLUMNS, check_success_criteria, comparison_table
+from src.contracts import ModelResult, ModelSpec
+from src.reporting import COMPARISON_COLUMNS, check_success_criteria, comparison_table, training_summary
 
 
 def _result(name, family, test_ap, recall_10=0.855, recall_5=0.704):
@@ -90,3 +90,39 @@ def test_baseline_with_highest_ap_is_not_selected_as_best_model():
     table = comparison_table([_result("baseline", "baseline", 0.9), _result("logreg", "linear", 0.4)])
 
     assert check_success_criteria(table)["best_model"] == "logreg"
+
+
+def test_training_summary_has_settings_and_training_scores_only():
+    result = _result("logreg", "linear", 0.62)
+    result = ModelResult(**{**result.__dict__, "best_params": {"clf__C": 0.1}, "oof_ap": 0.60, "train_ap": 0.65})
+    spec = ModelSpec(
+        name="logreg",
+        family="linear",
+        build_pipeline=lambda: None,
+        param_grid={"clf__C": [0.01, 0.1, 1.0]},
+        score_method="decision_function",
+        tune_fraction=0.25,
+    )
+
+    table = training_summary([result], [spec], ["logreg"])
+
+    assert list(table.columns) == ["model", "grid size", "tuned on", "chosen settings", "train AP", "out-of-fold AP"]
+    row = table.iloc[0]
+    assert (row["grid size"], row["tuned on"], row["chosen settings"]) == (3, "25% of rows", "C=0.1")
+    assert (row["train AP"], row["out-of-fold AP"]) == (0.65, 0.60)
+
+
+def test_training_summary_follows_the_requested_order_and_marks_untuned_models():
+    results = [_result("dummy", "baseline", 0.03), _result("logreg", "linear", 0.62)]
+    specs = [
+        ModelSpec(
+            name=r.name, family=r.family, build_pipeline=lambda: None, param_grid={}, score_method="predict_proba"
+        )
+        for r in results
+    ]
+
+    table = training_summary(results, specs, ["logreg", "dummy"])
+
+    assert list(table["model"]) == ["logreg", "dummy"]
+    assert list(table["chosen settings"]) == ["none", "none"]
+    assert list(table["tuned on"]) == ["not tuned", "not tuned"]

@@ -119,7 +119,7 @@ def plot_overfitting_curve(curve: pd.DataFrame) -> Figure:
     ax.set_xticklabels(labels)
     ax.set_xlabel("Max Depth (max_depth)")
     ax.set_ylabel("Average Precision (AP)")
-    ax.set_title("Random Forest Bias-Variance Trade-off Across Tree Depths")
+    ax.set_title("Random Forest: Training vs Validation AP by Tree Depth")
     ax.legend()
     ax.grid(True, linestyle="--", alpha=0.4)
     fig.tight_layout()

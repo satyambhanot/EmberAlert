@@ -6,11 +6,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
-from matplotlib.colors import to_rgb
+from matplotlib.colors import to_hex, to_rgb
 
 from src.contracts import ModelResult
 from src.plots import (
     MODEL_COLORS,
+    plot_coefficients,
     plot_confusion_matrix,
     plot_cv_vs_test_ap,
     plot_permutation_importance,
@@ -136,3 +137,21 @@ def test_plot_rejects_invalid_budget():
 
     with pytest.raises(ValueError, match="between 0 and 1"):
         plot_recall_vs_budget(results, y_test, budgets=[0.1, 1.1])
+
+
+def test_coefficient_plot_keeps_the_largest_by_absolute_size_and_colours_by_sign():
+    table = pd.DataFrame({"feature": ["a", "b", "c", "d"], "coefficient": [0.1, -2.0, 1.5, 0.3]})
+
+    fig = plot_coefficients(table, top_n=3)
+
+    ax = fig.axes[0]
+    # The three largest by absolute size, drawn from the most negative up to the most positive.
+    assert [label.get_text() for label in ax.get_yticklabels()] == ["b", "d", "c"]
+    assert [bar.get_width() for bar in ax.patches] == [-2.0, 0.3, 1.5]
+    assert to_hex(ax.patches[0].get_facecolor()) != to_hex(ax.patches[1].get_facecolor())
+    plt.close(fig)
+
+
+def test_coefficient_plot_rejects_a_non_positive_top_n():
+    with pytest.raises(ValueError):
+        plot_coefficients(pd.DataFrame({"feature": ["a"], "coefficient": [1.0]}), top_n=0)
