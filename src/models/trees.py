@@ -126,7 +126,7 @@ def plot_overfitting_curve(curve: pd.DataFrame) -> Figure:
 def impurity_importance_table(fitted, top_n: Optional[int] = 15) -> pd.DataFrame:
     """Impurity importances of a fitted forest, largest first (``top_n=None`` returns all).
 
-    Impurity importance favours features with many distinct values, so prefer permutation importance.
+    Impurity importance favors features with many distinct values, so prefer permutation importance.
     """
     raw_names = fitted.named_steps["prep"].get_feature_names_out()
     clean_names = [name.removeprefix("num__").removeprefix("cat__") for name in raw_names]

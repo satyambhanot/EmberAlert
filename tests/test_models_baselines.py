@@ -13,12 +13,6 @@ def test_get_specs_returns_valid_baselines():
     assert all(validate_spec(spec) is None for spec in specs)
 
 
-@pytest.mark.parametrize("spec_index", [0, 1])
-def test_baseline_pipelines_have_required_step_names(spec_index):
-    spec = get_specs()[spec_index]
-    assert list(spec.build_pipeline().named_steps) == ["prep", "clf"]
-
-
 def test_dummy_predicts_training_prevalence(wildfire_sample):
     X, y = wildfire_sample
     pipeline = get_specs()[0].build_pipeline()

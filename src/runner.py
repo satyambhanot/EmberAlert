@@ -7,7 +7,7 @@ and finish in a few minutes.
 import json
 import logging
 from pathlib import Path
-from typing import Any, List, Union
+from typing import Any, Union
 
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -86,7 +86,7 @@ def _evaluate(
     )
 
 
-def _write_tables(results: List[ModelResult], results_path: Path) -> None:
+def _write_tables(results: list[ModelResult], results_path: Path) -> None:
     """Write ``cv_summary.csv`` and ``test_metrics.csv``."""
     cv_summary = pd.DataFrame(
         [{"name": r.name, "family": r.family, "oof_ap": r.oof_ap, "train_ap": r.train_ap} for r in results]
@@ -117,7 +117,7 @@ def _write_tables(results: List[ModelResult], results_path: Path) -> None:
 
 
 def run_all(
-    specs: List[ModelSpec],
+    specs: list[ModelSpec],
     X_train: pd.DataFrame,
     y_train: pd.Series,
     X_test: pd.DataFrame,
@@ -126,7 +126,7 @@ def run_all(
     fast: bool = False,
     run_tuning: bool = True,
     results_dir: Union[str, Path] = "results",
-) -> List[ModelResult]:
+) -> list[ModelResult]:
     """Compare all models on the same split, write the result tables and return one ``ModelResult`` per spec.
 
     ``run_tuning=True`` tunes every model and saves its settings to ``best_params.json`` (models not in ``specs`` keep
@@ -138,7 +138,7 @@ def run_all(
     params_path = results_path / BEST_PARAMS_FILE
     saved = _read_params(params_path)
 
-    results: List[ModelResult] = []
+    results: list[ModelResult] = []
     for spec in specs:
         logger.info("Model %s (%s)", spec.name, spec.family)
         if run_tuning:

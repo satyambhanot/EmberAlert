@@ -5,7 +5,7 @@ scores used to set the alert cutoff, so the test set is never involved in choosi
 """
 
 from dataclasses import dataclass
-from typing import Any, Tuple
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -48,7 +48,7 @@ def stratified_subsample(
     y: pd.Series,
     fraction: float,
     random_state: int = 0,
-) -> Tuple[pd.DataFrame, pd.Series]:
+) -> tuple[pd.DataFrame, pd.Series]:
     """Random subset of the rows that keeps the share of large fires. A ``fraction`` of 1 returns the inputs."""
     if fraction >= 1.0:
         return X, y

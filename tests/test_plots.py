@@ -139,7 +139,7 @@ def test_plot_rejects_invalid_budget():
         plot_recall_vs_budget(results, y_test, budgets=[0.1, 1.1])
 
 
-def test_coefficient_plot_keeps_the_largest_by_absolute_size_and_colours_by_sign():
+def test_coefficient_plot_keeps_the_largest_by_absolute_size_and_colors_by_sign():
     table = pd.DataFrame({"feature": ["a", "b", "c", "d"], "coefficient": [0.1, -2.0, 1.5, 0.3]})
 
     fig = plot_coefficients(table, top_n=3)
