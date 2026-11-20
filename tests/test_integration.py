@@ -128,7 +128,7 @@ def test_determinism(integration_results, full_split, integration_dir):
         results_dir=integration_dir,
     )
 
-    for r_tuned, r_cached in zip(integration_results, cached_results):
+    for r_tuned, r_cached in zip(integration_results, cached_results, strict=True):
         assert r_tuned.name == r_cached.name
         assert r_tuned.oof_ap == pytest.approx(r_cached.oof_ap)
         assert r_tuned.train_ap == pytest.approx(r_cached.train_ap)

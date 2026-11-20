@@ -25,7 +25,8 @@ def main():
     """Print the size-only baseline numbers quoted in the proposal."""
     raw = load_raw_data()
     y = make_target(raw)
-    X = build_features(raw)[["log_assessment_ha"]].fillna(0)  # size at assessment is always filled in
+    X = build_features(raw)[["log_assessment_ha"]]
+    assert not X.isna().any().any(), "size at assessment should never be missing"
 
     model = make_pipeline(StandardScaler(), LogisticRegression(class_weight="balanced"))
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)

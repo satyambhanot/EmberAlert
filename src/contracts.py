@@ -1,8 +1,8 @@
 """Shared model interfaces and validation."""
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Optional
 
 import numpy as np
 import pandas as pd
@@ -21,9 +21,9 @@ class ModelSpec:
     build_pipeline: Callable[[], Pipeline]
     param_grid: dict
     score_method: str
-    fit_params: Optional[Callable[[pd.Series], dict]] = None
+    fit_params: Callable[[pd.Series], dict] | None = None
     tune_fraction: float = 1.0
-    fast_param_grid: Optional[dict] = None
+    fast_param_grid: dict | None = None
 
 
 @dataclass(frozen=True)

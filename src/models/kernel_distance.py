@@ -18,6 +18,7 @@ from sklearn.svm import SVC
 
 from src.contracts import ModelSpec
 from src.features import build_preprocessor
+from src.splits import RANDOM_STATE
 
 
 def _svc_spec() -> ModelSpec:
@@ -108,7 +109,7 @@ def svc_subset_check(X, y, cv, fractions=(0.25, 0.5)) -> pd.DataFrame:
         if not 0 < fraction <= 1:
             raise ValueError(f"fraction must be in (0, 1], got {fraction!r}")
         if fraction < 1:
-            X_sub, _, y_sub, _ = train_test_split(X, y, train_size=fraction, stratify=y, random_state=0)
+            X_sub, _, y_sub, _ = train_test_split(X, y, train_size=fraction, stratify=y, random_state=RANDOM_STATE)
         else:
             X_sub, y_sub = X, y
         search = GridSearchCV(spec.build_pipeline(), spec.param_grid, scoring="average_precision", cv=cv)

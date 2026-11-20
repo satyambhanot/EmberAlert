@@ -7,13 +7,14 @@ and finish in a few minutes.
 import json
 import logging
 from pathlib import Path
-from typing import Any, Union
+from typing import Any
 
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 from src.contracts import ModelResult, ModelSpec
-from src.metrics import alert_cutoff, flagged_share, precision_at_budget, recall_at_budget
+from src.metrics import ALERT_BUDGET, TIGHT_BUDGET, alert_cutoff, flagged_share, precision_at_budget, recall_at_budget
+from src.splits import RANDOM_STATE
 from src.stats import bootstrap_ci
 from src.tuning import TunedModel, fit_final, oof_scores, score, tune, tuned_from_params
 
@@ -41,7 +42,7 @@ def _tuned_from_saved(spec: ModelSpec, saved: dict, path: Path) -> TunedModel:
 
 def _recall_ci(y_test: pd.Series, test_scores, budget: float) -> tuple:
     """95% bootstrap interval for recall at the given alert budget."""
-    return bootstrap_ci(lambda y_b, s_b: recall_at_budget(y_b, s_b, budget), y_test, test_scores, seed=0)
+    return bootstrap_ci(lambda y_b, s_b: recall_at_budget(y_b, s_b, budget), y_test, test_scores, seed=RANDOM_STATE)
 
 
 def _evaluate(
@@ -66,7 +67,7 @@ def _evaluate(
     train_scores = score(spec, fitted, X_train)
     test_scores = score(spec, fitted, X_test)
 
-    cutoff = alert_cutoff(oof, budget=0.10)
+    cutoff = alert_cutoff(oof, budget=ALERT_BUDGET)
     return ModelResult(
         name=spec.name,
         family=spec.family,
@@ -75,11 +76,11 @@ def _evaluate(
         train_ap=float(average_precision_score(y_train, train_scores)),
         test_ap=float(average_precision_score(y_test, test_scores)),
         test_roc_auc=float(roc_auc_score(y_test, test_scores)),
-        recall_10=recall_at_budget(y_test, test_scores, 0.10),
-        recall_10_ci=_recall_ci(y_test, test_scores, 0.10),
-        recall_5=recall_at_budget(y_test, test_scores, 0.05),
-        recall_5_ci=_recall_ci(y_test, test_scores, 0.05),
-        precision_10=precision_at_budget(y_test, test_scores, 0.10),
+        recall_10=recall_at_budget(y_test, test_scores, ALERT_BUDGET),
+        recall_10_ci=_recall_ci(y_test, test_scores, ALERT_BUDGET),
+        recall_5=recall_at_budget(y_test, test_scores, TIGHT_BUDGET),
+        recall_5_ci=_recall_ci(y_test, test_scores, TIGHT_BUDGET),
+        precision_10=precision_at_budget(y_test, test_scores, ALERT_BUDGET),
         cutoff=cutoff,
         flagged_share=flagged_share(test_scores, cutoff),
         test_scores=test_scores,
@@ -125,7 +126,7 @@ def run_all(
     cv: Any,
     fast: bool = False,
     run_tuning: bool = True,
-    results_dir: Union[str, Path] = "results",
+    results_dir: str | Path = "results",
 ) -> list[ModelResult]:
     """Compare all models on the same split, write the result tables and return one ``ModelResult`` per spec.
 

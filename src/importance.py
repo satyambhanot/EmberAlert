@@ -3,8 +3,12 @@
 import pandas as pd
 from sklearn.inspection import permutation_importance
 
+from src.splits import RANDOM_STATE
 
-def permutation_importance_table(fitted, X: pd.DataFrame, y, n_repeats: int = 10, seed: int = 0) -> pd.DataFrame:
+
+def permutation_importance_table(
+    fitted, X: pd.DataFrame, y, n_repeats: int = 10, seed: int = RANDOM_STATE
+) -> pd.DataFrame:
     """Permutation importance of the raw input columns, scored with average precision.
 
     The pipeline does its own preprocessing, so each raw column is shuffled before it. That works for any model and

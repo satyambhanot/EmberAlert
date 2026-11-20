@@ -126,3 +126,11 @@ def test_training_summary_follows_the_requested_order_and_marks_untuned_models()
     assert list(table["model"]) == ["logreg", "dummy"]
     assert list(table["chosen settings"]) == ["none", "none"]
     assert list(table["tuned on"]) == ["not tuned", "not tuned"]
+
+
+def test_check_success_criteria_needs_a_baseline_and_a_model():
+    table = _passing_table()
+    with pytest.raises(ValueError, match="baseline"):
+        check_success_criteria(table[table["family"] != "baseline"])
+    with pytest.raises(ValueError, match="non-baseline"):
+        check_success_criteria(table[table["family"] == "baseline"])

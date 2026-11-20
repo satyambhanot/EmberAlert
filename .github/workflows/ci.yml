@@ -28,3 +28,6 @@ jobs:
       - name: Integration tests
         if: github.event_name == 'push'
         run: pytest -q -m integration
+      - name: Run the notebook
+        if: github.event_name == 'push'
+        run: jupyter nbconvert --to notebook --execute wildfire_project.ipynb --output "$RUNNER_TEMP/executed.ipynb" --ExecutePreprocessor.timeout=1800

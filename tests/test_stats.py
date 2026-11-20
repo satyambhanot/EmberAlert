@@ -61,3 +61,17 @@ def test_bootstrap_ci_skips_resamples_without_positives():
 def test_bootstrap_ci_rejects_input_without_positives():
     with pytest.raises(ValueError, match="positive target"):
         bootstrap_ci(average_precision_score, np.zeros(10), np.zeros(10))
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "y", "score", "message"),
+    [
+        ({}, [1, 0, 1], [0.1, 0.2], "equal length"),
+        ({}, [0, 0, 0], [0.1, 0.2, 0.3], "positive"),
+        ({"n_boot": 0}, [1, 0, 1], [0.1, 0.2, 0.3], "n_boot"),
+        ({"alpha": 1.5}, [1, 0, 1], [0.1, 0.2, 0.3], "alpha"),
+    ],
+)
+def test_bootstrap_ci_rejects_bad_input(kwargs, y, score, message):
+    with pytest.raises(ValueError, match=message):
+        bootstrap_ci(average_precision_score, y, score, **kwargs)

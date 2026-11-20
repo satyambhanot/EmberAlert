@@ -14,6 +14,7 @@ from sklearn.model_selection import GridSearchCV, train_test_split
 from sklearn.pipeline import Pipeline
 
 from src.contracts import ModelSpec
+from src.splits import RANDOM_STATE
 
 
 @dataclass(frozen=True)
@@ -47,7 +48,7 @@ def stratified_subsample(
     X: pd.DataFrame,
     y: pd.Series,
     fraction: float,
-    random_state: int = 0,
+    random_state: int = RANDOM_STATE,
 ) -> tuple[pd.DataFrame, pd.Series]:
     """Random subset of the rows that keeps the share of large fires. A ``fraction`` of 1 returns the inputs."""
     if fraction >= 1.0:
@@ -80,7 +81,7 @@ def tune(
     if not grid:
         return tuned_from_params(spec, {})
 
-    X_search, y_search = stratified_subsample(X, y, fraction=spec.tune_fraction, random_state=0)
+    X_search, y_search = stratified_subsample(X, y, fraction=spec.tune_fraction)
     fit_params = spec.fit_params(y_search) if spec.fit_params is not None else {}
 
     searcher = GridSearchCV(

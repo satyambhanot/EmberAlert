@@ -5,13 +5,15 @@ from collections.abc import Callable
 import numpy as np
 from numpy.typing import ArrayLike
 
+from src.splits import RANDOM_STATE
+
 
 def bootstrap_ci(
     metric: Callable[[np.ndarray, np.ndarray], float],
     y: ArrayLike,
     score: ArrayLike,
     n_boot: int = 1000,
-    seed: int = 0,
+    seed: int = RANDOM_STATE,
     alpha: float = 0.05,
 ) -> tuple[float, float]:
     """Percentile bootstrap interval for any ``metric(y, score)``, returned as ``(lower, upper)``.

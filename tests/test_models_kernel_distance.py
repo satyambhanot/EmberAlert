@@ -114,3 +114,9 @@ def test_svc_subset_check_two_rows_in_order(wildfire_sample):
     X, y = wildfire_sample
     result = svc_subset_check(X, y, make_cv(), fractions=(0.5, 0.25))
     assert list(result["fraction"]) == [0.5, 0.25]
+
+
+def test_svc_subset_check_rejects_a_bad_fraction(wildfire_sample):
+    X, y = wildfire_sample
+    with pytest.raises(ValueError, match="fraction"):
+        svc_subset_check(X, y, make_cv(), fractions=(0.0,))

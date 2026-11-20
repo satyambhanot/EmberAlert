@@ -38,11 +38,15 @@ def plot_large_rate_by_category(X, y, columns, save_to=None):
     """
     fig, axes = plt.subplots(1, len(columns), figsize=(5 * len(columns), 4.5), squeeze=False)
     overall_rate = y.mean() * 100
-    for ax, col in zip(axes[0], columns):
+    for ax, col in zip(axes[0], columns, strict=True):
         groups = y.groupby(X[col].fillna("missing"))
         table = pd.DataFrame({"rate": groups.mean() * 100, "n": groups.size()}).sort_values("rate", ascending=False)
         ax.bar(range(len(table)), table["rate"])
-        ax.set_xticks(range(len(table)), [f"{name} (n={n:,})" for name, n in zip(table.index, table["n"])], rotation=90)
+        ax.set_xticks(
+            range(len(table)),
+            [f"{name} (n={n:,})" for name, n in zip(table.index, table["n"], strict=True)],
+            rotation=90,
+        )
         ax.axhline(overall_rate, color="#555555", linestyle="--", linewidth=1, label=f"all fires ({overall_rate:.1f}%)")
         ax.set_title(f"Large-fire rate by {col}")
         ax.set_ylabel("% large")
@@ -53,7 +57,7 @@ def plot_large_rate_by_category(X, y, columns, save_to=None):
 def plot_numeric_by_class(X, y, columns, save_to=None):
     """One box plot per column, small versus large fires, without outlier points."""
     fig, axes = plt.subplots(1, len(columns), figsize=(4 * len(columns), 3.5), squeeze=False)
-    for ax, col in zip(axes[0], columns):
+    for ax, col in zip(axes[0], columns, strict=True):
         sns.boxplot(x=y, y=X[col], ax=ax, showfliers=False)
         ax.set_xticks([0, 1], ["small", "large"])
         ax.set_xlabel("")

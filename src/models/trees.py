@@ -3,8 +3,6 @@
 Gradient Boosting has no ``class_weight``, so it gets balanced sample weights instead.
 """
 
-from typing import Optional
-
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.figure import Figure
@@ -15,6 +13,7 @@ from sklearn.utils.class_weight import compute_sample_weight
 
 from src.contracts import ModelSpec
 from src.features import build_preprocessor
+from src.splits import RANDOM_STATE
 
 
 def _random_forest_spec() -> ModelSpec:
@@ -30,7 +29,7 @@ def _random_forest_spec() -> ModelSpec:
                     RandomForestClassifier(
                         n_estimators=300,
                         class_weight="balanced",
-                        random_state=0,
+                        random_state=RANDOM_STATE,
                         n_jobs=-1,
                     ),
                 ),
@@ -56,7 +55,7 @@ def _gradient_boosting_spec() -> ModelSpec:
         build_pipeline=lambda: Pipeline(
             [
                 ("prep", build_preprocessor(scale_numeric=False)),
-                ("clf", GradientBoostingClassifier(random_state=0)),
+                ("clf", GradientBoostingClassifier(random_state=RANDOM_STATE)),
             ]
         ),
         param_grid={
@@ -123,7 +122,7 @@ def plot_overfitting_curve(curve: pd.DataFrame) -> Figure:
     return fig
 
 
-def impurity_importance_table(fitted, top_n: Optional[int] = 15) -> pd.DataFrame:
+def impurity_importance_table(fitted, top_n: int | None = 15) -> pd.DataFrame:
     """Impurity importances of a fitted forest, largest first (``top_n=None`` returns all).
 
     Impurity importance favors features with many distinct values, so prefer permutation importance.
