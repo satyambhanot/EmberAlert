@@ -1,6 +1,7 @@
 """Model comparison and success-criteria reporting helpers."""
 
-import numpy as np
+import math
+
 import pandas as pd
 
 from src.contracts import ModelResult, ModelSpec
@@ -86,7 +87,7 @@ def training_summary(results: list[ModelResult], specs: list[ModelSpec], names: 
         rows.append(
             {
                 "model": name,
-                "grid size": int(np.prod([len(values) for values in spec.param_grid.values()])),
+                "grid size": math.prod(len(values) for values in spec.param_grid.values()),
                 "tuned on": f"{spec.tune_fraction:.0%} of rows" if spec.param_grid else "not tuned",
                 "chosen settings": ", ".join(
                     f"{key.removeprefix('clf__')}={value}" for key, value in result.best_params.items()

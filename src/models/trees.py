@@ -13,6 +13,7 @@ from sklearn.utils.class_weight import compute_sample_weight
 
 from src.contracts import ModelSpec
 from src.features import build_preprocessor
+from src.plots import SavePath, finish_figure
 from src.splits import RANDOM_STATE
 
 
@@ -103,7 +104,7 @@ def tree_overfitting_curve(X, y, cv, depths=(2, 4, 8, 12, None)) -> pd.DataFrame
     )
 
 
-def plot_overfitting_curve(curve: pd.DataFrame) -> Figure:
+def plot_overfitting_curve(curve: pd.DataFrame, save_to: SavePath = None) -> Figure:
     """Train and validation average precision against ``max_depth``; ``None`` is drawn as "None (unlimited)"."""
     labels = ["None (unlimited)" if (d is None or pd.isna(d)) else str(int(d)) for d in curve["max_depth"]]
     x_positions = list(range(len(labels)))
@@ -118,8 +119,7 @@ def plot_overfitting_curve(curve: pd.DataFrame) -> Figure:
     ax.set_title("Random Forest: Training vs Validation AP by Tree Depth")
     ax.legend()
     ax.grid(True, linestyle="--", alpha=0.4)
-    fig.tight_layout()
-    return fig
+    return finish_figure(fig, save_to)
 
 
 def impurity_importance_table(fitted, top_n: int | None = 15) -> pd.DataFrame:

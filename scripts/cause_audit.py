@@ -22,7 +22,7 @@ from sklearn.utils.class_weight import compute_sample_weight
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.features import build_features, build_preprocessor, load_raw_data, make_target
-from src.splits import make_cv, stratified_split
+from src.splits import RANDOM_STATE, make_cv, stratified_split
 
 THRESHOLD = 0.01
 
@@ -71,7 +71,7 @@ def oof_average_precision(X, y, cv):
         gb = Pipeline(
             [
                 ("prep", _preprocessor(X, scale_numeric=False)),
-                ("clf", GradientBoostingClassifier(n_estimators=100, random_state=0)),
+                ("clf", GradientBoostingClassifier(n_estimators=100, random_state=RANDOM_STATE)),
             ]
         ).fit(X_tr, y_tr, clf__sample_weight=compute_sample_weight("balanced", y_tr))
         scores["gb"][val_idx] = gb.predict_proba(X_val)[:, 1]
