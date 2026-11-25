@@ -1,3 +1,4 @@
+import os
 import subprocess
 import zipfile
 
@@ -10,6 +11,12 @@ def _git(root, *args):
     subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.com", *args], cwd=root, check=True)
 
 
+def _set_age(path, seconds_after_pdf, root):
+    """Set a file's modification time relative to the report PDF's."""
+    when = (root / "docs/report/build/Group12_report.pdf").stat().st_mtime + seconds_after_pdf
+    os.utime(path, (when, when))
+
+
 @pytest.fixture
 def repo(tmp_path):
     """A fake repository with a report, five reflections, a committed dataset and a code file."""
@@ -17,6 +24,7 @@ def repo(tmp_path):
     (tmp_path / "docs/report/build/Group12_report.pdf").write_bytes(b"%PDF report")
     (tmp_path / "docs/report/sections").mkdir()
     (tmp_path / "docs/report/main.tex").write_text("\\documentclass{article}")
+    _set_age(tmp_path / "docs/report/main.tex", seconds_after_pdf=-10, root=tmp_path)
     (tmp_path / "reflections").mkdir()
     for ucid in UCIDS:
         (tmp_path / "reflections" / f"{ucid}_reflection.pdf").write_bytes(b"%PDF")
@@ -86,3 +94,13 @@ def test_main_builds_the_zip_when_complete(repo):
 
 def test_a_folder_that_is_not_a_git_repository_is_reported(tmp_path):
     assert any("not a git repository" in p for p in check_inputs(tmp_path))
+
+
+def test_a_report_pdf_older_than_its_sources_is_reported(repo):
+    _set_age(repo / "docs/report/main.tex", seconds_after_pdf=10, root=repo)
+    assert any("out of date" in problem for problem in check_inputs(repo))
+
+
+def test_todo_in_the_task_distribution_table_is_reported(repo):
+    (repo / "docs/report/task_distribution.tex").write_text("% TODO: confirm the rows")
+    assert any("task_distribution.tex" in problem for problem in check_inputs(repo))
