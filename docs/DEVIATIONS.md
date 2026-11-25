@@ -1,7 +1,7 @@
 # Deviations from the proposal
 
-Every change we make to the plan in the proposal is logged here, with the reason. The video (segment A) and the report
-(section 6) refer back to this file.
+Every change we make to the plan in the proposal is logged here, with the reason. Video segment G2 and the report's
+deviations and limitations section refer back to this file.
 
 ## cause_group audit
 

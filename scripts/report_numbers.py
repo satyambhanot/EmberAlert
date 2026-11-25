@@ -2,8 +2,10 @@
 
 Run from the repository root: ``python scripts/report_numbers.py`` (about 10 minutes).
 
-* the largest Logistic Regression coefficients (report section 3), using the settings in ``results/best_params.json``
-* the Random Forest training and validation AP by ``max_depth`` (report section 4), saved to ``results/depth_curve.csv``
+* the largest Logistic Regression coefficients (report: baselines and linear models), using the settings in
+  ``results/best_params.json``
+* the Random Forest training and validation AP by ``max_depth`` (report: tree models), saved to
+  ``results/depth_curve.csv``
 * the SVC grid search on 25%, 50% and 100% of the training rows (``docs/DEVIATIONS.md``), saved to
   ``results/svc_subset_check.csv``
 

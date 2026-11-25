@@ -45,10 +45,15 @@ def check_inputs(root):
         if not _reflection_path(root, ucid).is_file():
             problems.append(f"reflection missing for UCID {ucid}: reflections/{ucid}_reflection.pdf")
 
-    report_sources = [root / "docs/report/main.tex", *sorted((root / "docs/report/sections").glob("*.tex"))]
+    report_dir = root / "docs/report"
+    report_sources = sorted([*report_dir.glob("*.tex"), *report_dir.glob("sections/*.tex")])
     for path in report_sources:
-        if path.is_file() and "TODO" in path.read_text(encoding="utf-8"):
+        if "TODO" in path.read_text(encoding="utf-8"):
             problems.append(f"TODO left in {path.relative_to(root).as_posix()}")
+
+    pdf = root / REPORT_SOURCE
+    if pdf.is_file() and any(path.stat().st_mtime > pdf.stat().st_mtime for path in report_sources):
+        problems.append(f"report out of date: a .tex file is newer than {REPORT_SOURCE}, so rebuild it")
 
     try:
         committed = _git(root, "ls-tree", "-r", "--name-only", "HEAD", "data/").decode().split()
