@@ -6,19 +6,20 @@ Every plot function returns a ``Figure`` and takes ``save_to``: a path (saved at
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
+from matplotlib.figure import Figure
 
-from src.plots import finish_figure
+from src.plots import SavePath, finish_figure
 
 SIZE_CLASSES = ["A", "B", "C", "D", "E"]
 
 
-def class_balance_table(raw):
+def class_balance_table(raw: pd.DataFrame) -> pd.DataFrame:
     """Count and share of fires in each size class, A to E."""
     counts = raw["SIZE_CLASS"].value_counts().reindex(SIZE_CLASSES, fill_value=0)
     return pd.DataFrame({"count": counts, "share": counts / counts.sum()})
 
 
-def plot_missing_values(X, save_to=None):
+def plot_missing_values(X: pd.DataFrame, save_to: SavePath = None) -> Figure:
     """Horizontal bars of the percentage missing, for the features that have any."""
     missing = X.isna().mean().sort_values(ascending=False)
     missing = missing[missing > 0] * 100
@@ -30,7 +31,12 @@ def plot_missing_values(X, save_to=None):
     return finish_figure(fig, save_to)
 
 
-def plot_large_rate_by_category(X, y, columns, save_to=None):
+def plot_large_rate_by_category(
+    X: pd.DataFrame,
+    y: pd.Series,
+    columns: list[str],
+    save_to: SavePath = None,
+) -> Figure:
     """One bar chart per column: the percentage of large fires in each category.
 
     Missing values get their own "missing" bar, as they do in the models. Each label shows how many fires the bar is
@@ -54,7 +60,12 @@ def plot_large_rate_by_category(X, y, columns, save_to=None):
     return finish_figure(fig, save_to)
 
 
-def plot_numeric_by_class(X, y, columns, save_to=None):
+def plot_numeric_by_class(
+    X: pd.DataFrame,
+    y: pd.Series,
+    columns: list[str],
+    save_to: SavePath = None,
+) -> Figure:
     """One box plot per column, small versus large fires, without outlier points."""
     fig, axes = plt.subplots(1, len(columns), figsize=(4 * len(columns), 3.5), squeeze=False)
     for ax, col in zip(axes[0], columns, strict=True):
