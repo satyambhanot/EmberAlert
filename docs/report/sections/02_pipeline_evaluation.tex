@@ -1,2 +1,54 @@
 \section{Pipeline and evaluation}
-TODO
+\label{sec:pipeline}
+
+\subsection{End-to-end pipeline}
+The modeling pipeline turns an initial wildfire assessment into a priority ranking for duty-officer follow-up using only the 18 assessment-time predictors described in Section~\ref{sec:data}. Every classifier shares a common preprocessing step (\texttt{build\_preprocessor} in \texttt{src/features.py}) wrapped inside a scikit-learn \texttt{Pipeline}~\cite{sklearn}, so imputation, scaling, and encoding parameters are learned strictly from training rows inside each fold:
+\begin{itemize}
+  \item \textbf{Numeric predictors (9):} Missing values are imputed with the training-fold median. \texttt{StandardScaler} is enabled (\texttt{scale\_numeric=True}) for linear and distance-based models (Logistic Regression, Linear SVC, RBF SVC, and k-NN) and disabled (\texttt{scale\_numeric=False}) for tree ensembles.
+  \item \textbf{Categorical predictors (9):} Missing entries receive an explicit \texttt{"missing"} level, and \texttt{OneHotEncoder} groups categories appearing fewer than 20 times (\texttt{min\_frequency=20}) while ignoring unseen levels at prediction time.
+  \item \textbf{Class imbalance:} Because only 3.3\% of fires become large, Logistic Regression, Linear SVC, Random Forest, and RBF SVC set \texttt{class\_weight="balanced"}, and Gradient Boosting receives equivalent balanced sample weights via \texttt{compute\_sample\_weight}. k-NN uses distance weighting (\texttt{weights="distance"}) instead of class weights.
+\end{itemize}
+
+All eight models---two baselines, two linear classifiers, and four non-linear classifiers---implement a common \texttt{ModelSpec} contract and run through \texttt{run\_all} (\texttt{src/runner.py}) on the exact same stratified 80/20 split (22,262 training fires, 5,566 test fires; seed~0) and 5-fold shuffled stratified cross-validation (seed~0).
+
+\subsection{Tuning and evaluation protocol}
+Each candidate model passes through three stages implemented in \texttt{src/tuning.py}, \texttt{src/metrics.py}, and \texttt{src/stats.py}:
+\begin{enumerate}
+  \item \textbf{Cross-validated grid search.} Untuned baselines use fixed configurations. All six remaining models tune hyperparameters on the training split with \texttt{GridSearchCV} optimizing average precision (AP). Because RBF SVC training scales super-linearly with row count, its grid search runs on a stratified 25\% training subset (\texttt{tune\_fraction=0.25}) before refitting on all 22,262 training rows; \texttt{svc\_subset\_check} confirmed that the winning setting ($C=0.5$, $\gamma=0.003$) is identical at 25\%, 50\%, and 100\% of the training data. Frozen hyperparameters are stored in \texttt{results/best\_params.json}.
+  \item \textbf{Out-of-fold scoring and alert cutoff.} Each tuned model produces pooled out-of-fold (OOF) scores across the five training folds, ensuring every training fire is scored by a model that did not train on it. The 90th percentile of these OOF scores fixes the decision cutoff for a nominal 10\% alert budget before the test split is touched.
+  \item \textbf{Held-out test evaluation.} Each model is refitted on all 22,262 training rows and evaluated once on the 5,566 test fires (186 large). Because accuracy is misleading under heavy class imbalance (the Dummy baseline attains 96.7\% accuracy while catching no large fires), we report test AP as our primary threshold-free metric, ROC AUC as a secondary ranking metric, and budget-constrained Recall@10\% (top 557 flagged fires), Recall@5\% (top 278 flagged fires), and Precision@10\%. Recall uncertainty is quantified with 95\% percentile bootstrap confidence intervals from 1,000 test-set resamples (seed~0, skipping resamples with no large fires).
+\end{enumerate}
+
+\subsection{Overall results and success criteria}
+Table~\ref{tab:pipeline_results} summarizes the frozen cross-validation and held-out test metrics from \texttt{results/cv\_summary.csv} and \texttt{results/test\_metrics.csv}, ordered by test AP.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \caption{Frozen cross-validation and held-out test results across all eight models (95\% bootstrap CI in brackets).}
+  \label{tab:pipeline_results}
+  \begin{tabularx}{\textwidth}{@{}Xrrrrr@{}}
+    \toprule
+    \textbf{Model} & \textbf{OOF AP} & \textbf{Test AP} & \textbf{ROC AUC} &
+    \textbf{Recall@10\% (95\% CI)} & \textbf{Recall@5\% (95\% CI)} \\
+    \midrule
+    Gradient Boosting   & 0.620 & 0.610 & 0.967 & 0.871\,[0.820, 0.916] & 0.688\,[0.630, 0.755] \\
+    SVC (RBF)           & 0.626 & 0.604 & 0.964 & 0.855\,[0.809, 0.905] & 0.688\,[0.626, 0.757] \\
+    Linear SVC          & 0.629 & 0.601 & 0.964 & 0.860\,[0.813, 0.909] & 0.699\,[0.646, 0.773] \\
+    Logistic Regression & 0.625 & 0.599 & 0.964 & 0.866\,[0.814, 0.914] & 0.704\,[0.640, 0.772] \\
+    Random Forest       & 0.570 & 0.581 & 0.963 & 0.866\,[0.812, 0.911] & 0.688\,[0.622, 0.755] \\
+    k-NN                & 0.623 & 0.568 & 0.935 & 0.833\,[0.775, 0.892] & 0.677\,[0.613, 0.745] \\
+    Size-only baseline  & 0.519 & 0.444 & 0.926 & 0.747\,[0.685, 0.807] & 0.570\,[0.495, 0.629] \\
+    Dummy baseline      & 0.033 & 0.033 & 0.500 & 0.086\,[0.059, 0.142] & 0.048\,[0.020, 0.080] \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Evaluated with \texttt{check\_success\_criteria} (\texttt{src/reporting.py}), the best non-baseline model meets all project targets:
+\begin{itemize}
+  \item \textbf{Improvement over baselines:} Gradient Boosting (\texttt{learning\_rate=0.1}, \texttt{max\_depth=2}, \texttt{n\_estimators=200}) achieves the highest test AP (0.610), outperforming the size-only Logistic Regression baseline (0.444) by $+0.166$ and the Dummy baseline (0.033) by $+0.577$. Every full-feature classifier beats both baselines (test AP 0.568--0.610).
+  \item \textbf{Recall at the 10\% alert budget ($\ge 0.80$):} Gradient Boosting identifies 87.1\% of large fires in the top 10\% of ranked incidents (95\% CI 0.820--0.916), improving by 12.4 percentage points over the size-only baseline (74.7\%). At this budget its Precision@10\% is 0.291---about $8.7\times$ the 3.3\% base rate (roughly 2.44 false alarms per large fire)---and the frozen OOF cutoff flags 10.1\% of test fires. All six full-feature models exceed the 80\% target (0.833--0.871).
+  \item \textbf{Recall at the 5\% stretch budget ($\ge 0.65$):} Gradient Boosting captures 68.8\% of large fires (95\% CI 0.630--0.755), while Logistic Regression reaches 70.4\%.
+\end{itemize}
+
+Although Gradient Boosting leads on held-out test AP, the top four models (Gradient Boosting, RBF SVC, Linear SVC, and Logistic Regression) lie within 0.011 AP of one another and have widely overlapping recall confidence intervals. On training OOF AP alone, Linear SVC (0.629) and RBF SVC (0.626) edge out Gradient Boosting (0.620), and in the supplementary chronological check (\texttt{results/chronological/}, training on 2006--2021 and testing on 2022--2025, where 6.2\% of fires are large), linear and kernel models achieve higher test AP (0.733--0.735) than Gradient Boosting (0.687), though every full-feature model still exceeds 80\% Recall@10\% (0.807--0.830). Operational model choice should therefore weigh Gradient Boosting's small random-split advantage against the interpretability and temporal stability of linear models.
