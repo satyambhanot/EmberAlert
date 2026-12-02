@@ -72,3 +72,22 @@ of large fires in the top 10%. The best model passes both (0.871 at 10%, 0.688 a
   notebook reports the false alarms per large fire at the 10% budget (2.44 for Gradient Boosting) and leaves the limit
   to the client.
 
+## Missing-value ablation (extra check)
+
+**Question.** Weather, spread rate, temperature, wind speed and relative humidity are missing together for 2,835 fires
+and none of those became large, so giving categorical missing values their own `"missing"` level may carry signal.
+
+**Method.** `python scripts/missing_value_ablation.py` runs the best model (Gradient Boosting, frozen settings) twice
+with `run_all` on the same stratified split and 5 folds: once with `missing_as_category=True` and once with
+`missing_as_category=False` (most-frequent imputation). The result is saved to `results/missing_value_ablation.csv`.
+
+| categorical imputation | oof_ap | test_ap | recall_10 |
+|---|---:|---:|---:|
+| explicit missing category (`True`) | 0.620 | 0.610 | 0.871 |
+| most-frequent imputation (`False`) | 0.619 | 0.614 | 0.860 |
+| difference (`True` minus `False`) | +0.000 | -0.004 | +0.011 |
+
+**Decision.** Extra analysis only, not a change to the pipeline. Explicit `"missing"` levels slightly raise
+out-of-fold AP (+0.0004) and Recall@10% (+0.011) while slightly lowering test AP (-0.004), so the effect is small and
+mixed within test-set uncertainty.
+

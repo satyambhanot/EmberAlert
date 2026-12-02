@@ -21,5 +21,5 @@ Every change is logged with its reason in \texttt{docs/DEVIATIONS.md}. In short:
     \item \textbf{Edge-of-grid settings.} The linear SVC chose the smallest $C$ in its grid and the RBF SVC the smallest $C$ and $\gamma$, so wider grids might score somewhat higher.
     \item \textbf{One alert budget and no costs.} We fixed the 10\% budget from the proposal and did not compare others. We have no cost figures for a missed fire or a wasted call-out, so the best trade-off is for Alberta Wildfire to choose. At 10\%, Gradient Boosting gives about 2.4 false alarms per large fire.
     \item \textbf{Historical data from one province.} The data cover Alberta from 2006 to 2025. The model estimates risk from past associations and does not show that an alert or an intervention stops a fire from growing. Before real use it would have to be checked on new seasons.
-    \item \textbf{No missing-value ablation.} We did not test how much the ``missing'' levels help the models.
+    \item \textbf{Missing-value ablation is small and mixed.} Running the best model (Gradient Boosting) with most-frequent categorical imputation instead of an explicit ``missing'' level changes test AP from 0.610 to 0.614 ($-0.004$) and Recall@10\% from 0.871 to 0.860 ($+0.011$); we did not test the other five models.
 \end{itemize}
