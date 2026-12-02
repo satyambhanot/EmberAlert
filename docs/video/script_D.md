@@ -39,7 +39,7 @@
 - Training / validation AP: depth 2: 0.415 / 0.392; depth 12: 0.978 / 0.505; no limit: 1.000 / 0.578: `results/depth_curve.csv`
 - The gap is training AP minus validation AP; it is widest at depth 12 (0.473) and 0.422 with no limit: `results/depth_curve.csv`
 
-## Slide 3: Gradient Boosting has the highest test AP
+## Slide 3: Gradient Boosting beats Random Forest: 0.610 vs 0.581
 
 ### What the viewer sees
 - Random Forest: no depth limit, leaf size 1

@@ -4,7 +4,7 @@
 - Recording file: `seg_G2_nikita.mp4`
 - Slides: 2
 
-## Slide 1: What changed from the proposal
+## Slide 1: Four changes and four items dropped from the proposal
 
 ### What the viewer sees
 - Removed the cause feature
@@ -19,7 +19,7 @@
 ### Numbers used (with source file)
 - Every change and its reason: `docs/DEVIATIONS.md`
 
-## Slide 2: Limits and next step
+## Slide 2: Only 186 large test fires, so results are uncertain
 
 ### What the viewer sees
 - Only 186 large fires in the test set
