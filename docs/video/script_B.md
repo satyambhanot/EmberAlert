@@ -23,16 +23,16 @@
 ## Slide 2: Use only what is known at the first assessment
 
 ### What the viewer sees
-- Named fires: 42.9% large (876 fires)
-- Unnamed fires: 2.1% large (26,952 fires)
+- Named fires: 65.3% large (559 fires)
+- Unnamed fires: 2.1% large (27,269 fires)
 - Dropped: 24 leakage columns
 - Also unused: 9 columns
 
 ### What I say
-> "Our biggest risk was data leakage: using information that arrives after the decision. For example, about 43 percent of named fires became large, but only 2 percent of unnamed fires. A fire usually gets a name only once it is already significant. So we dropped 24 columns that reveal the outcome or are filled in later. We left out 9 more, including the cause, after an audit showed that our cause feature made almost no difference."
+> "Our biggest risk was data leakage: using information that arrives after the decision. For example, about 65 percent of named fires became large, but only 2 percent of unnamed fires. A fire usually gets a name only once it is already significant. So we dropped 24 columns that reveal the outcome or are filled in later. We left out 9 more, including the cause, after an audit showed that our cause feature made almost no difference."
 
 ### Numbers used (with source file)
-- 42.9% of 876 named fires and 2.1% of 26,952 unnamed fires: `wildfire_project.ipynb`, Step 2.2
+- 65.3% of 559 named fires and 2.1% of 27,269 unnamed fires: `wildfire_project.ipynb`, Step 2.2
 - 24 leakage columns (`LEAKAGE_COLUMNS`, which includes the two final-size columns) and 9 unused columns (`UNUSED_COLUMNS`): `src/features.py`
 - Cause audit: removing the feature changed out-of-fold AP by 0.000 and 0.003: `docs/DEVIATIONS.md`
 

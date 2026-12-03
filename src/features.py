@@ -26,7 +26,7 @@ LEAKAGE_COLUMNS = {
     "CURRENT_SIZE": "final area burned (the target is derived from it)",
     "SIZE_CLASS": "final size class (the target)",
     # Assigned or investigated after the fact
-    "FIRE_NAME": "only significant fires are named (43% of named fires are large vs 2% of unnamed)",
+    "FIRE_NAME": "only significant fires are named (65% of named fires are large vs 2% of unnamed)",
     "TRUE_CAUSE": "set by later investigation; missing far more often for large fires",
     "ACTIVITY_CLASS": "set by later investigation",
     "RESPONSIBLE_GROUP": "set by later investigation",
