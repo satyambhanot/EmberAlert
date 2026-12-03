@@ -23,10 +23,3 @@ docs/report/build/
 
 # Copy of results/best_params.json made by scripts/chronological_check.py
 results/chronological/best_params.json
-
-# Slide deck source: shared on the team drive; only the PDF export is kept in git
-docs/slides/*.pptx
-docs/slides/~$*
-
-# University of Calgary PowerPoint template (not redistributed; build_deck.py reads it from here)
-docs/slides/Dynamic.potx

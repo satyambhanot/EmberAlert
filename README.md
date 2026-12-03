@@ -32,7 +32,7 @@ We compare two linear and four non-linear classifiers against two simple baselin
 ├── data/                    # the dataset, its data dictionary, and where it comes from
 ├── results/                 # final tuned parameters and metric tables written by the notebook
 │   └── chronological/       # the same models trained on 2006-2021 and tested on 2022-2025
-├── docs/                    # proposal (v5, as submitted), report, slides, video script, deviations log
+├── docs/                    # proposal (v5, as submitted), report, deviations log
 └── figures/                 # plots saved by the notebook
 ```
 
@@ -65,12 +65,6 @@ python scripts/package_submission.py    # builds the submission zip (report and 
 ## Results
 
 On the 20% test set (5,566 fires, 186 large), Gradient Boosting has the highest average precision, 0.610, against 0.444 for a model that sees only fire size. If crews follow up the 10% of fires with the highest scores, it finds 87.1% of the large fires (95% interval 82.0% to 91.6%) against 74.7% for fire size alone. The top four models are within 0.011 of each other, and we picked Gradient Boosting using the test set, so we treat them as similar. Full tables are in `results/`, and the discussion is in the report (`docs/report/`).
-
-## Slides and video
-
-- `docs/slides/EmberAlert_slides.pdf` is the slide deck for the video. The editable `.pptx` is shared on the team drive and is not in git.
-- `docs/video/script.md` is the video script, one block per slide, with the speaker, timing and click cues. `python3 docs/video/timing.py` estimates the speaking time.
-- `docs/slides/build_deck.py` rebuilds the deck and its speaker notes from `results/`, `figures/` and the script (Python standard library only). It needs the university template `Dynamic.potx` in `docs/slides/`, which is not in the repository. See `docs/slides/DESIGN.md`.
 
 ## Contributing
 
