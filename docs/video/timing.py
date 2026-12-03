@@ -13,6 +13,7 @@ WORDS_PER_MINUTE = 135
 
 
 def spoken_words(text):
+    """Count the words a speaker says in ``text``, expanding numbers the way they are read aloud."""
     text = re.sub(r"\[click\]", " ", text)
     count = 0
     for token in re.findall(r"[A-Za-z0-9.,'%-]+", text):
@@ -27,10 +28,11 @@ def spoken_words(text):
 
 
 def main():
+    """Print speaking time per slide and per speaker for docs/video/script.md."""
     text = Path("docs/video/script.md").read_text(encoding="utf-8")
     parts = re.split(r"^## Slide (\d+): (.*)$", text, flags=re.M)
     totals, rows = defaultdict(float), []
-    for number, title, block in zip(parts[1::3], parts[2::3], parts[3::3]):
+    for number, title, block in zip(parts[1::3], parts[2::3], parts[3::3], strict=True):
         speaker = re.search(r"^- Speaker: (.*)$", block, flags=re.M).group(1)
         planned = re.search(r"^- Time: (\d+):(\d+)$", block, flags=re.M)
         planned_s = int(planned.group(1)) * 60 + int(planned.group(2))
