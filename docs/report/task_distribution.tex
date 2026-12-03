@@ -1,35 +1,35 @@
 \begin{center}
 \small
-\begin{tabularx}{\textwidth}{@{}p{0.14\textwidth}p{0.11\textwidth}X p{0.12\textwidth}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
   \toprule
-  \textbf{Member} & \textbf{Workstream} & \textbf{What they built} & \textbf{Video segment} & \textbf{Report section} \\
+  \textbf{Member} & \textbf{Work-stream} & \textbf{What they built} & \textbf{Video} & \textbf{Report} \\
   \midrule
   Iesrat Jahan
     & WS2
-    & Alert-budget metrics, tuning, runner and notebook; final tuning and frozen results (\#20 to \#27).
-    & F (\#29)
-    & \texttt{02\_pipeline\_evaluation.tex} (\#28) \\
+    & Tuning and out-of-fold scoring (\texttt{src/\allowbreak tuning.py}), the runner (\texttt{src/\allowbreak runner.py}), the notebook sections that run and plot the models, the final tuning run and frozen results, and the written interpretation of the results.
+    & Speaks in the video.
+    & First draft of the pipeline and evaluation section (\texttt{02\_\allowbreak pipeline\_\allowbreak evaluation.tex}). \\
   Md Jubayer Khan
     & WS3
-    & Baselines, Logistic Regression and its coefficient table, bootstrap intervals, results table (\#31 to \#36).
-    & C (\#42), G1 (\#43)
-    & \texttt{03\_baselines\_linear.tex} (\#40) \\
+    & First versions of the baselines and Logistic Regression, the shared baseline metric, and the \texttt{LinearSVC} comparison.
+    & Speaks in the video.
+    & \texttt{03\_\allowbreak baselines\_\allowbreak linear.tex}. \\
   Navjot Singh Shienh
     & WS4
-    & Random Forest and Gradient Boosting, importance tables, overfitting curve, video plan (\#45 to \#51).
-    & A (\#52), D (\#53)
-    & \texttt{04\_trees.tex} (\#56) \\
+    & Random Forest and Gradient Boosting, the tree overfitting curve, impurity and permutation importance tables, the integration smoke test, and the video plan.
+    & Speaks in the video. Wrote the scripts for segments A and D.
+    & \texttt{04\_\allowbreak trees.tex}. \\
   Nikita Williams
     & WS5
-    & SVC and k-NN, score-tie check, plots, slide template, demo (\#57 to \#66).
-    & E, G2 (\#67)
-    & \texttt{05\_kernel\_distance.tex} (\#68) \\
+    & The k-NN model, the score-tie report, and the check that tuning the SVC on a subset does not change the choice.
+    & Speaks in the video.
+    & None in the repository history. \\
   Satyam Bhanot
     & WS1
-    & Features, splits, EDA, \texttt{cause\_group} audit, submission packaging (\#4 to \#8, \#10).
-    & B (\#15)
-    & \texttt{01\_data.tex} (\#13); \texttt{06\_deviations\_limitations.tex} (\#14) \\
+    & Features and leakage columns, splits, EDA, the \texttt{cause\_\allowbreak group} audit, the chronological split, model contracts and registry, alert-budget metrics, bootstrap intervals, the baseline and Logistic Regression models, the notebook structure, CI, and submission packaging.
+    & Speaks in the video. Wrote the scripts for segments B, C, E, F, G1 and G2 and built the slide deck.
+    & \texttt{01\_\allowbreak data.tex}, \texttt{05\_\allowbreak kernel\_\allowbreak distance.tex}, \texttt{06\_\allowbreak deviations\_\allowbreak limitations.tex}, the final text of \texttt{02\_\allowbreak pipeline\_\allowbreak evaluation.tex}, and the assembly of this report. \\
   \bottomrule
 \end{tabularx}
 \end{center}
-% TODO: confirm each row against the member's contribution summary, then delete this line.
+Rows are taken from the repository history (\texttt{git log} on \texttt{main}) and the project plan. All five members speak in the video, and the table lists code and report work only where the history shows it.
