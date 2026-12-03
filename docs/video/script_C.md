@@ -21,7 +21,7 @@
 - Preprocessing: `build_preprocessor` in `src/features.py`
 - Alert cutoff from out-of-fold training scores: `src/tuning.py`, `src/runner.py`
 
-## Slide 2: Two baselines set the bar
+## Slide 2: A dummy scores 0.033; size alone reaches 0.519
 
 ### What the viewer sees
 - Dummy, same score for every fire: AP 0.033
