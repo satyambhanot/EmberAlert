@@ -1,2 +1,64 @@
 \section{Pipeline and evaluation}
-TODO
+\label{sec:pipeline_evaluation}
+
+\subsection{The pipeline}
+Every model goes through the same steps (\texttt{wildfire\_\allowbreak project.ipynb} and \texttt{src/\allowbreak }):
+\begin{enumerate}
+    \item \textbf{Load and label.} The 27,828 fires are read from the CSV and labelled large (size class D or E) or small (Section~\ref{sec:data}).
+    \item \textbf{Build features.} \texttt{build\_\allowbreak features} drops the 24 columns that are only known after the assessment, and 9 more that we do not use, and returns the 18 assessment-time features.
+    \item \textbf{Split.} A stratified 80/20 split (seed 0) gives 22,262 training fires and 5,566 test fires, each with the same 3.3\% share of large fires.
+    \item \textbf{Preprocess inside a pipeline.} Missing numbers get the training median, categories get a ``missing'' level and are one-hot encoded (levels seen fewer than 20 times are grouped together), and numbers are standardized for Logistic Regression, the linear SVC, the RBF SVC and k-NN but not for the tree ensembles. Because all of this sits in a scikit-learn \texttt{Pipeline}~\cite{sklearn}, each cross-validation fold learns it from its own training rows only.
+    \item \textbf{Tune.} Each model's grid is searched with 5-fold stratified cross-validation (shuffled, seed 0) on the training set, scored by average precision. The winning settings are saved in \texttt{results/\allowbreak best\_\allowbreak params.json}, so a later run can skip the search. The RBF SVC is the exception to the full search: it is too slow, so its grid is searched on a stratified 25\% of the training rows (Section~\ref{sec:kernel_distance}).
+    \item \textbf{Score out of fold.} Every training fire is scored by a model that did not see it. The 90th percentile of these out-of-fold scores is the alert cutoff for a 10\% budget.
+    \item \textbf{Evaluate once.} The model is refitted on all training fires and scores the test fires once. The test set is not used to tune any setting or to set the cutoff. Ranking the models on it does use it, which Section~\ref{sec:deviations} discusses.
+\end{enumerate}
+Eight models take part: two baselines, two linear models (Section~\ref{sec:baselines_linear}), two tree ensembles (Section~\ref{sec:trees}) and an SVC and k-NN (Section~\ref{sec:kernel_distance}).
+
+Because only 3.3\% of fires are large, each model also gets a way to weight the rare class. Logistic Regression, the linear SVC, Random Forest and the RBF SVC use \texttt{class\_weight="balanced"}, Gradient Boosting gets the equivalent balanced sample weights, and k-NN, which has no class weight, uses distance weighting instead.
+
+\subsection{Metrics}
+Only 3.3\% of fires are large, so accuracy says little: always answering ``small'' is 96.7\% accurate and finds nothing. We therefore rank models by \emph{average precision} (AP), which summarizes the trade-off between precision and recall over every possible cutoff. A model with no skill scores the share of large fires, 0.033, which is what the Dummy baseline gets. ROC AUC is reported too, but it separates the models poorly: the size-only baseline already reaches 0.926 and the six full models lie between 0.935 and 0.967.
+
+The proposal's second question is how many large fires we find if crews can follow up only about one fire in ten. \emph{Recall at the alert budget} answers it: rank the test fires by score, flag the top 10\% (557 of the 5,566 test fires), and count the share of all large fires among them (Recall@10\%). We also report Recall@5\% (the top 278 fires) as a tighter budget. The 95\% intervals are percentile bootstrap intervals from 1,000 resamples of the test fires. They show the uncertainty from having only 186 large test fires, not uncertainty about future seasons.
+
+A real alert system cannot rank next season's fires; it needs a fixed score above which it raises an alert. That is the out-of-fold cutoff from the pipeline. Applied unchanged to the test set, it flags between 9.4\% and 10.1\% of the fires for the six full models, close to the 10\% budget (\texttt{flagged\_\allowbreak share} in \texttt{results/\allowbreak test\_\allowbreak metrics.csv}).
+
+\subsection{Results}
+Table~\ref{tab:all_models} gives the out-of-fold AP on the training set and the test results for all eight models.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Out-of-fold (OOF) and test results for all eight models, sorted by test AP (95\% bootstrap intervals in brackets).}
+\label{tab:all_models}
+\begin{tabular}{lrrrcc}
+  \toprule
+  Model & OOF AP & Test AP & ROC AUC & Recall@10\% & Recall@5\% \\
+  \midrule
+    Gradient Boosting & 0.620 & 0.610 & 0.967 & 0.871\,[0.820, 0.916] & 0.688\,[0.630, 0.755] \\
+    SVC (RBF) & 0.626 & 0.604 & 0.964 & 0.855\,[0.809, 0.905] & 0.688\,[0.626, 0.757] \\
+    Linear SVC & 0.629 & 0.601 & 0.964 & 0.860\,[0.813, 0.909] & 0.699\,[0.646, 0.773] \\
+    Logistic Regression & 0.625 & 0.599 & 0.964 & 0.866\,[0.814, 0.914] & 0.704\,[0.640, 0.772] \\
+    Random Forest & 0.570 & 0.581 & 0.963 & 0.866\,[0.812, 0.911] & 0.688\,[0.622, 0.755] \\
+    k-NN & 0.623 & 0.568 & 0.935 & 0.833\,[0.775, 0.892] & 0.677\,[0.613, 0.745] \\
+    Size-only baseline & 0.519 & 0.444 & 0.926 & 0.747\,[0.685, 0.807] & 0.570\,[0.495, 0.629] \\
+    Dummy baseline & 0.033 & 0.033 & 0.500 & 0.086\,[0.059, 0.142] & 0.048\,[0.020, 0.080] \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+Gradient Boosting has the highest test AP, 0.610, against 0.444 for the size-only baseline, a gain of 0.166. The next three models are within 0.011 of it, and all six full models stay above the size-only baseline (lowest: k-NN, 0.568). At a 10\% budget the six find between 83.3\% and 87.1\% of the large fires, against 74.7\% for the size-only baseline, but their intervals overlap almost completely, so the recall figures do not rank them.
+
+\subsection{Success criteria}
+The proposal set three tests for the best model, and Gradient Boosting passes all of them:
+\begin{itemize}
+    \item \textbf{Beat the baselines on average precision:} 0.610 against 0.444 (size only) and 0.033 (Dummy).
+    \item \textbf{Find clearly more large fires than size alone at a 10\% budget:} 0.871 against 0.747. The intervals (0.820 to 0.916 and 0.685 to 0.807) do not overlap. At this budget 29.1\% of the fires it flags are large, about 8.7 times the 3.3\% base rate.
+    \item \textbf{Find at least about 80\% of large fires in the top 10\%:} 0.871, and even the lower end of its interval, 0.820, is above 0.80.
+\end{itemize}
+It also meets a stricter target that we added, Recall@5\% of at least 0.65 (0.688), logged in \texttt{docs/\allowbreak DEVIATIONS.md}. The proposal said we would set a limit on false alarms once we had seen the baselines; we did not. At the 10\% budget Gradient Boosting raises about 2.4 false alarms for each large fire it finds, and we leave the acceptable level to Alberta Wildfire.
+
+These results show that the features add value over fire size alone. They do not show that Gradient Boosting is the best model. We picked it by test AP; by out-of-fold AP it is fifth of the six full models, and on the 2022 to 2025 split it falls behind the linear models and the RBF SVC (test AP 0.687 against 0.733 to 0.735; Section~\ref{sec:deviations}).
+
+\subsection{What we would do differently}
+We would choose the final model from training-side scores or a separate validation set instead of from the test set, compare several alert budgets rather than only 10\% and 5\%, and ask Alberta Wildfire for cost figures so that a false-alarm limit can be set.

@@ -1,2 +1,68 @@
 \section{Kernel and distance models}
-TODO
+\label{sec:kernel_distance}
+
+\subsection{Why these two models}
+Both models judge a fire by how similar it is to fires in the training data, which is a different idea from the linear and tree models in the previous sections. Both are in \texttt{src/\allowbreak models/\allowbreak kernel\_\allowbreak distance.py}.
+\begin{itemize}
+    \item \textbf{SVC with an RBF kernel.} A support vector classifier looks for the boundary that separates the classes with the widest margin. The RBF kernel measures how similar two fires are, and the similarity falls as the distance between them grows. That lets the boundary curve without our building interaction features by hand~\cite{muller}. We use scikit-learn's \texttt{SVC}~\cite{sklearn} with \texttt{class\_\allowbreak weight="balanced"}.
+    \item \textbf{k-nearest neighbours (k-NN).} A fire is scored by the share of large fires among its $k$ closest training fires. It assumes no shape for the boundary at all, so it shows whether a flexible local method can find structure the other models miss. \texttt{KNeighborsClassifier} has no \texttt{class\_\allowbreak weight}, so its scores are plain (or distance-weighted) shares of neighbours.
+\end{itemize}
+Both depend on distances between fires, so scaling matters: a column measured in large numbers would dominate the distance. Both models use the shared preprocessor with the numeric columns standardized, which gives 82 columns after one-hot encoding. The SVC is scored with its decision function, because the evaluation only needs a ranking and \texttt{probability=True} would make training several times slower.
+
+\subsection{Hyperparameters and winners}
+Both were tuned with 5-fold stratified cross-validation, scored by average precision (Table~\ref{tab:kernel_grids}).
+
+\begin{table}[h]
+\centering
+\small
+\caption{Search grids and winning settings.}
+\label{tab:kernel_grids}
+\begin{tabular}{llll}
+  \toprule
+  Model & Parameter & Values tried & Winner \\
+  \midrule
+  SVC (RBF) & \texttt{C} & 0.5, 1, 4 & 0.5 \\
+            & \texttt{gamma} & \texttt{scale}, 0.01, 0.003 & 0.003 \\
+  k-NN      & \texttt{n\_\allowbreak neighbors} & 15, 31, 51 & 51 \\
+            & \texttt{weights} & uniform, distance & distance \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{C} sets how strictly the SVC fits the training fires and \texttt{gamma} how local the similarity is: a larger \texttt{gamma} lets only very close fires count. The training time of an SVC grows at least quadratically with the number of rows, so the 9-setting grid was searched on a stratified 25\% of the training fires. The winning setting was then refitted on all of them. This differs from the proposal, which says every model is tuned on the training set (Section~\ref{sec:deviations}).
+
+To check the shortcut we repeated the search on 25\%, 50\% and 100\% of the training rows (\texttt{results/\allowbreak svc\_\allowbreak subset\_\allowbreak check.csv}). The same setting, $C = 0.5$ and $\gamma = 0.003$, won every time, with cross-validated AP 0.617, 0.631 and 0.629, so the 25\% search did not change the conclusion. The winner is the smallest \texttt{C} and the smallest \texttt{gamma} in the grid, so a wider grid might find something better.
+
+For k-NN the search chose the largest number of neighbours, 51, and distance weighting. With distance weighting each training fire is its own nearest neighbour at distance zero, so k-NN scores 1.000 AP on its own training rows; the out-of-fold AP, 0.623, is the fair figure. A k-NN score is a share of $k$ neighbours, so many fires get the same score, and distance weighting reduces such ties. \texttt{score\_\allowbreak tie\_\allowbreak report} counts them, but we did not run it on the final model and cannot say how many ties remain. Ties do not change Recall@10\%, which flags exactly the top 10\% of fires by rank with ties broken by row order, but they would blur a fixed alert cutoff.
+
+\subsection{Results}
+Table~\ref{tab:kernel_results} shows the test results with the best model for comparison.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Out-of-fold and test results of the SVC and k-NN, with Gradient Boosting and the size-only baseline for comparison (95\% bootstrap intervals in brackets).}
+\label{tab:kernel_results}
+\begin{tabular}{lrrrcc}
+  \toprule
+  Model & OOF AP & Test AP & ROC AUC & Recall@10\% & Recall@5\% \\
+  \midrule
+    SVC (RBF) & 0.626 & 0.604 & 0.964 & 0.855\,[0.809, 0.905] & 0.688\,[0.626, 0.757] \\
+    k-NN & 0.623 & 0.568 & 0.935 & 0.833\,[0.775, 0.892] & 0.677\,[0.613, 0.745] \\
+    Gradient Boosting & 0.620 & 0.610 & 0.967 & 0.871\,[0.820, 0.916] & 0.688\,[0.630, 0.755] \\
+    Size-only baseline & 0.519 & 0.444 & 0.926 & 0.747\,[0.685, 0.807] & 0.570\,[0.495, 0.629] \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+The RBF SVC is second of the eight models on test AP (0.604, against 0.610 for Gradient Boosting), and its Recall@10\% of 0.855 is inside the intervals of the other full models. k-NN is the weakest of the six full models: test AP 0.568, ROC AUC 0.935 (the others reach 0.963 or more) and Recall@10\% 0.833. Its out-of-fold AP of 0.623 is close to the best, so it loses 0.055 on the test set, the largest drop of the six; the SVC loses 0.022. The recall intervals of the two models overlap (0.809 to 0.905 and 0.775 to 0.892), so we cannot say that one finds more large fires than the other.
+
+On the chronological split (Section~\ref{sec:deviations}) the order changes: the RBF SVC is second (test AP 0.734) and k-NN fourth (0.724), so k-NN's weak test rank on the random split does not carry over.
+
+\subsection{Strengths and weaknesses}
+\textbf{Strengths:} The RBF SVC reaches the same level as Gradient Boosting and the linear models without our building interactions, and its out-of-fold AP (0.626) is among the best. k-NN is simple, has only two settings to tune, and needs no assumption about the boundary.
+
+\textbf{Weaknesses:} Neither model gives readable coefficients or importances, so we cannot say which features drive a score; the tree and linear models can. The SVC is slow to tune, which forced the 25\% shortcut. k-NN keeps all 22,262 training fires and scores each new fire against them, its scores tie, and it is the least accurate model on the random split. k-NN has no class weights, so the 3.3\% large fires get no extra weight.
+
+\subsection{What we would do differently}
+We would search wider grids, because the SVC chose the smallest \texttt{C} and \texttt{gamma} and k-NN the largest $k$, and tune the SVC on all rows if time allowed. We would also count the tied k-NN scores in the final run. Because a distance treats all 82 columns alike, a k-NN restricted to the few strongest features (fire size, spread rate, humidity, wind and latitude, Section~\ref{sec:trees}) might do better; we did not test this.
