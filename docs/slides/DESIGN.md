@@ -1,62 +1,53 @@
 # Slide design rules
 
-One deck, `EmberAlert_slides.pptx`, holds the slides for all eight video segments (A to G2). Only the PDF export,
-`EmberAlert_slides.pdf`, is kept in git. The `.pptx` is shared on the team drive.
+One deck, `EmberAlert_slides.pptx`, for the whole video. It is built on the University of Calgary template
+(`Dynamic.potx`) by `docs/slides/build_deck.py`; only the PDF export, `EmberAlert_slides.pdf`, is kept in git. The
+`.pptx` is shared on the team drive, and the template is not in git (put it at `docs/slides/Dynamic.potx` to rebuild).
+
+## Rebuild
+
+```bash
+python3 docs/slides/build_deck.py          # needs only the Python standard library
+```
+
+This reads `results/`, `figures/` and `docs/video/script.md`, checks the headline numbers, and writes the slides,
+speaker notes, animations and transitions. Export the PDF from PowerPoint (File, Export, PDF) and commit it.
+Edit text or numbers in `build_deck.py` or `script.md`, not in the `.pptx`, or the next rebuild overwrites them.
 
 ## Rules
 
-1. 16:9, white background, black text, one accent colour (blue, `0072B2`). Font: Calibri.
-2. One message per slide, written as the slide title. Titles are 34 pt bold.
-3. At most 6 short lines of text per slide. Body text is 20 pt or larger. Source lines (12 pt) and slide numbers
-   (14 pt) are the only smaller text.
-4. Figures come straight from `figures/` (150 dpi). Where a figure is hard to read at slide size, put the key numbers
-   next to it in large type.
-5. Every slide with numbers has a source line at the bottom: the file the numbers come from.
-6. Each slide's speaker notes hold the words spoken for it, copied from `docs/video/script_<segment>.md`.
-7. Model colours are the ones in `src/plots.py` (`MODEL_COLORS`), so the same model has the same colour in every figure.
+1. 16:9, University of Calgary template: its master, layouts, fonts (Calibri) and logo. Do not move the logo or the
+   slide number.
+2. One idea per slide, written as a takeaway title. Titles stay on one line.
+3. About 15 to 35 words per slide. Body text 20 pt or larger; key numbers 40 pt or larger; source lines 14 pt.
+4. Every slide with numbers has a source line naming the file the numbers come from. Numbers are checked against
+   `results/` when the deck is built.
+5. Charts are native shapes where possible (they stay editable); figures from `figures/` are used as they are.
+6. Sketches of model boundaries are conceptual and say so ("not our data").
+7. Estimates are labelled as estimates; anything chosen with the test set is said to be.
+8. Animations are click-triggered entrance effects only. The spec is in `ANIMATIONS.md`.
+9. Each slide's speaker notes hold the speaker, time, animation cues and words from `docs/video/script.md`.
 
-## Colours
+## Colours (on the template's red and orange)
 
 | Use | Hex |
 |---|---|
-| Accent, headings, key numbers | `0072B2` |
-| Card background | `EAF3F9` |
-| Muted text, source lines | `595959` |
-| Table borders | `BFBFBF` |
+| Key numbers, large fires, highlights | `D6001C` |
+| Card background | `FBEAE8` |
+| Baselines, small fires, muted numbers | `8C857B` |
+| Other models (lighter bars) | `F2A9AD` |
+| Lines and table borders | `BFBFBF` |
 
-| Model | Hex |
-|---|---|
-| dummy | `000000` |
-| size_only_logreg | `999999` |
-| linear_svc | `56B4E9` |
-| logreg | `E69F00` |
-| gradient_boosting | `0072B2` |
-| knn | `009E73` |
-| random_forest | `D55E00` |
-| svc_rbf | `CC79A7` |
+## Structure
 
-## Layouts
-
-Title slide, title and text, title and figure, title and table. Slide numbers are on every slide except the title and
-the last slide. The deck has a section for each segment.
-
-## Segments and slides
-
-| Segment | Slides | Speaker |
+| Slides | Section | Speaker |
 |---|---|---|
-| A: problem and client | 2 | Navjot |
-| B: dataset and leakage | 3 | Satyam |
-| C: workflow, baselines, logistic regression | 3 | Jubayer |
-| D: trees | 3 | Navjot |
-| E: SVC and k-NN | 2 | Nikita |
-| F: results | 3 | Iesrat |
-| G1: is it good enough? | 2 | Jubayer |
-| G2: changes and limits | 2 | Nikita |
+| 1 to 4 | Problem and goals | Navjot |
+| 5 to 8 | Data and workflow | Satyam |
+| 9 to 12 | Models | Jubayer |
+| 13 to 16 | Results | Iesrat |
+| 17 to 21 | Impact, changes and answer | Nikita |
+| 22 to 23 | Close | Navjot |
+| 24 to 29 | Appendix (not recorded) | |
 
-Plus a title slide and a closing slide: 22 slides in all.
-
-## Changing a slide
-
-Edit the `.pptx` directly: titles, text boxes, tables and shapes are all editable. If a script changes, change the
-speaker notes of its slides to match. Keep every number tied to its source line, and export the PDF again
-(File, Export, PDF) before committing.
+Layouts used: title (1), title and content (most), statement (20), concluding (23). Slide numbers are on every content slide.
