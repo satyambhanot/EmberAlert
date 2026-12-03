@@ -1,11 +1,11 @@
-\section{Baselines and Linear Models}
+\section{Baselines and linear models}
 \label{sec:baselines_linear}
 
-\subsection{Baselines and Model Choice}
+\subsection{Baselines and model choice}
 We compare every model against two baselines:
 \begin{itemize}
-    \item \textbf{Dummy baseline:} Predicts the majority class (small fire) for every incident. Because only 3.3\% of fires become large, meaning size class D or E and more than 40\,ha (932 out of 27,828 fires), this baseline reaches 96.7\% accuracy but finds no large fires: its test Average Precision (AP) is 0.0334, equal to the base rate, and its ROC-AUC is 0.5000.
-    \item \textbf{Size-only baseline:} Fits a Logistic Regression model using only the log-transformed initial assessment size ($\log(1 + \mathrm{assessment\_ha})$). This shows how much the size at assessment tells us on its own, before weather, fuel or location are used. It reaches a test AP of 0.4440 and Recall@10\% of 0.7473, so size alone already finds about three quarters of the large fires in the top 10\%.
+    \item \textbf{Dummy baseline:} Predicts the majority class (small fire) for every incident. Because only 3.3\% of fires become large, meaning size class D or E and more than 40\,ha (932 out of 27,828 fires), this baseline reaches 96.7\% accuracy but finds no large fires: its test AP is 0.033, equal to the base rate, and its ROC AUC is 0.500.
+    \item \textbf{Size-only baseline:} Fits a Logistic Regression model using only the log-transformed initial assessment size ($\log(1 + \mathrm{assessment\_ha})$). This shows how much the size at assessment tells us on its own, before weather, fuel or location are used. It reaches a test AP of 0.444 and Recall@10\% of 0.747, so size alone already finds about three quarters of the large fires in the top 10\%.
 \end{itemize}
 
 Our main linear classifier is \textbf{Logistic Regression} from scikit-learn~\cite{sklearn}. It scores each fire by its log-odds, so every coefficient can be read directly:
@@ -14,10 +14,10 @@ Our main linear classifier is \textbf{Logistic Regression} from scikit-learn~\ci
 \]
 Features are processed using our pipeline preprocessor (\texttt{src/\allowbreak features.py}): numeric predictors are imputed with training-fold medians and standardized to zero mean and unit variance (\texttt{StandardScaler}), while categorical variables are one-hot encoded, with a ``missing'' level for missing values and levels seen fewer than 20 times grouped together. We standardize the numeric inputs because the $L_2$ penalty would otherwise shrink features with large units more than features with small units. To account for the 3.3\% class rarity, we set \texttt{class\_\allowbreak weight="balanced"}, weighting positive instances inversely proportional to class frequency ($w_1 \approx 29 \times w_0$).
 
-\subsection{Tuning and Evaluation}
-We tuned the inverse regularization strength $C$ over $\{0.01, 0.1, 1.0, 10.0\}$ with 5-fold stratified cross-validation on the training set, scored by average precision. The search chose $C = 0.1$, with a pooled out-of-fold AP of 0.6249 (\texttt{results/\allowbreak cv\_\allowbreak summary.csv}).
+\subsection{Tuning and evaluation}
+We tuned the inverse regularization strength $C$ over $\{0.01, 0.1, 1.0, 10.0\}$ with 5-fold stratified cross-validation on the training set, scored by average precision. The search chose $C = 0.1$, with a pooled out-of-fold AP of 0.625 (\texttt{results/\allowbreak cv\_\allowbreak summary.csv}).
 
-We then evaluated the frozen model once on the held-out test split (5,566 fires, 186 large). The decision threshold was calibrated on out-of-fold training scores to satisfy our operational alert budgets (flagging the top 10\% and top 5\% of fires). To quantify sampling uncertainty, we constructed 95\% empirical bootstrap confidence intervals across 1,000 resamples for the recall metrics. Table~\ref{tab:linear_metrics} compares the baselines with the two tuned linear models.
+We then evaluated the frozen model once on the held-out test split (5,566 fires, 186 large). The alert cutoffs were set from the out-of-fold training scores, as the scores above which the top 10\% and the top 5\% of training fires lie, and then applied unchanged to the test fires; no test score was used to choose them. To quantify sampling uncertainty, we constructed 95\% empirical bootstrap confidence intervals across 1,000 resamples for the recall metrics. Table~\ref{tab:linear_metrics} compares the baselines with the two tuned linear models.
 
 \begin{table}[h]
 \centering
@@ -29,36 +29,36 @@ We then evaluated the frozen model once on the held-out test split (5,566 fires,
   Model & Test AP & Recall@10\% (95\% CI) & Recall@5\% (95\% CI) & Precision@10\% \\
   \midrule
   Dummy baseline
-    & 0.0334
-    & 0.0860\,[0.0591, 0.1420]
-    & 0.0484\,[0.0202, 0.0800]
-    & 0.0287 \\
+    & 0.033
+    & 0.086\,[0.059, 0.142]
+    & 0.048\,[0.020, 0.080]
+    & 0.029 \\
   Size-only baseline
-    & 0.4440
-    & 0.7473\,[0.6847, 0.8073]
-    & 0.5699\,[0.4948, 0.6288]
-    & 0.2496 \\
+    & 0.444
+    & 0.747\,[0.685, 0.807]
+    & 0.570\,[0.495, 0.629]
+    & 0.250 \\
   Logistic Regression ($C=0.1$)
-    & 0.5988
-    & 0.8656\,[0.8141, 0.9138]
-    & 0.7043\,[0.6398, 0.7722]
-    & 0.2890 \\
+    & 0.599
+    & 0.866\,[0.814, 0.914]
+    & 0.704\,[0.640, 0.772]
+    & 0.289 \\
   Linear SVC ($C=0.01$)
-    & 0.6013
-    & 0.8602\,[0.8131, 0.9091]
-    & 0.6989\,[0.6456, 0.7732]
-    & 0.2873 \\
+    & 0.601
+    & 0.860\,[0.813, 0.909]
+    & 0.699\,[0.646, 0.773]
+    & 0.287 \\
   \bottomrule
 \end{tabular}
 \end{table}
 
-Logistic Regression raises test AP from 0.4440 to 0.5988 ($+0.1548$) and Recall@10\% from 74.7\% to 86.6\%. With a 10\% alert budget it flags 86.6\% of the fires that become large, and 28.9\% of the fires it flags are large, about $9\times$ the 3.3\% base rate. With a 5\% budget it still flags 70.4\% of them.
+Logistic Regression raises test AP from 0.444 to 0.599 ($+0.155$) and Recall@10\% from 74.7\% to 86.6\%. With a 10\% alert budget it flags 86.6\% of the fires that become large, and 28.9\% of the fires it flags are large, about $9\times$ the 3.3\% base rate. With a 5\% budget it still flags 70.4\% of them.
 
-\subsection{A Second Linear Model: Linear SVC}
-The proposal named one linear model. We added a scaled, class-balanced \texttt{LinearSVC} to check whether the choice of linear model matters (logged in \texttt{docs/DEVIATIONS.md}). It scores fires with its decision function, because it gives no probabilities. The search over $C \in \{0.01, 0.1, 1.0\}$ chose $C = 0.01$, the smallest value in the grid, so a smaller $C$ might do slightly better. Its pooled out-of-fold AP is 0.6286 and its test AP 0.6013, against 0.6249 and 0.5988 for Logistic Regression, and the recall intervals overlap almost completely (Table~\ref{tab:linear_metrics}). The two linear models are therefore interchangeable on this data, and we use Logistic Regression for the coefficient analysis below because its coefficients are easier to read.
+\subsection{A second linear model: Linear SVC}
+The proposal named one linear model. We added a scaled, class-balanced \texttt{LinearSVC} to check whether the choice of linear model matters (logged in \texttt{docs/DEVIATIONS.md}). It scores fires with its decision function, because it gives no probabilities. The search over $C \in \{0.01, 0.1, 1.0\}$ chose $C = 0.01$, the smallest value in the grid, so a smaller $C$ might do slightly better. Its pooled out-of-fold AP is 0.629 and its test AP 0.601, against 0.625 and 0.599 for Logistic Regression, and the recall intervals overlap almost completely (Table~\ref{tab:linear_metrics}). The two linear models are therefore interchangeable on this data, and we use Logistic Regression for the coefficient analysis below because its coefficients are easier to read.
 
-\subsection{Coefficient Interpretation}
-Because all numeric features are standardized to unit variance, the magnitudes of the fitted coefficients $\beta_j$ directly indicate relative importance on the standardized log-odds scale, and their exponentiated values $\exp(\beta_j)$ correspond to odds ratios. Using \texttt{explain\_logreg} from \texttt{src/models/linear.py}, we extracted the top coefficients from the frozen model, presented in Table~\ref{tab:logreg_coefficients}.
+\subsection{Coefficient interpretation}
+The numeric features are standardized to unit variance, so the coefficient $\beta_j$ of a numeric feature is its effect on the log-odds of a large fire for a one-standard-deviation increase, and $\exp(\beta_j)$ is the matching odds ratio. A one-hot column is different: it is 0 or 1, so its coefficient is the effect of the fire being in that category rather than in any other, with the other features held fixed. The two kinds are therefore not on one scale, and ranking them together by absolute value (Table~\ref{tab:logreg_coefficients}) shows which terms move the score most, not which features matter most. The columns of one categorical feature are also correlated with each other, and the $L_2$ penalty spreads weight over them, so a single coefficient should not be over-read. Using \texttt{explain\_logreg} from \texttt{src/models/linear.py}, we extracted the top coefficients from the frozen model, presented in Table~\ref{tab:logreg_coefficients}.
 
 \begin{table}[h]
 \centering
@@ -90,13 +90,17 @@ Because all numeric features are standardized to unit variance, the magnitudes o
 
 Most signs look plausible, but we did not check them against a wildfire-science source, so the explanations below are guesses:
 \begin{itemize}
-    \item \textbf{Geography and remote terrain:} A 1-SD increase in \texttt{latitude} increases the odds of a large fire by $3.58\times$. This probably reflects the large, remote boreal forests in the north, where crews take longer to reach a fire; the data cannot show the reason. The Rocky Mountain House forest area (\texttt{forest\_area\_R}, OR 2.82) also has a high odds ratio, possibly because of steep terrain.
-    \item \textbf{Assessment size:} Initial estimated size (\texttt{log\_assessment\_ha}, OR 3.11) is the strongest non-spatial positive predictor; a fire that is already larger when first assessed is more likely to end up large.
+    \item \textbf{Geography and remote terrain:} A one-standard-deviation increase in \texttt{latitude} multiplies the odds of a large fire by $3.58$. This probably reflects the large, remote boreal forests in the north, where crews take longer to reach a fire; the data cannot show the reason. The Rocky Mountain House forest area (\texttt{forest\_area\_R}, OR 2.82) also has a high odds ratio, possibly because of steep terrain.
+    \item \textbf{Assessment size:} Initial estimated size (\texttt{log\_assessment\_ha}, OR 3.11 per standard deviation) is the numeric feature with the largest effect after latitude; a fire that is already larger when first assessed is more likely to end up large.
     \item \textbf{Fuel types:} Conifer fuels, namely immature pine (\texttt{fuel\_type\_C4}, OR 2.38), spruce-lichen woodland (\texttt{fuel\_type\_C1}, OR 2.11) and mature pine (\texttt{fuel\_type\_C3}, OR 1.85), have the highest odds, and so do crown fires (\texttt{fire\_type\_Crown}, OR 1.83). Conversely, grass fuels (\texttt{fuel\_type\_O1b}, OR 0.40; \texttt{fuel\_type\_O1a}, OR 0.46) have much lower odds of becoming large (over 40\,ha); a likely reason is that grass fires burn quickly but carry less fuel than timber.
     \item \textbf{Seasonality and weather:} Ignitions reported in May (\texttt{report\_month\_05}, OR 2.14) have more than double the odds of large growth. A possible reason is the dry spring before the trees leaf out. Calm wind (\texttt{wind\_direction\_CLM}, OR 0.52) roughly halves the odds.
 \end{itemize}
 
-\subsection{Strengths and Weaknesses}
-\textbf{Strengths:} Logistic Regression is fast to fit, its objective is convex so refitting gives the same answer, and the odds ratios are easy to explain to a duty officer. It meets the proposal's target of finding at least about 80\% of large fires in the top 10\% (0.8656). We also checked a second, stricter target of Recall@5\% $\ge 0.65$ (0.7043); it is not in the proposal and is logged in \texttt{docs/DEVIATIONS.md}.
+\subsection{Strengths and weaknesses}
+\textbf{Logistic Regression, strengths.} It is fast to fit, its objective is convex so refitting gives the same answer, and its odds ratios are easy to explain. It meets the proposal's target of finding at least about 80\% of large fires in the top 10\% (0.866). We also checked a second, stricter target of Recall@5\% $\ge 0.65$ (0.704); it is not in the proposal and is logged in \texttt{docs/DEVIATIONS.md}.
 
-\textbf{Weaknesses:} The model assumes additive log-odds and cannot capture non-linear threshold effects or interactions between features (for example, whether wind matters more in some fuel types than in others) unless we add such terms by hand. We did not test whether such interactions exist in this data. Balanced weighting also treats every region alike, although a missed fire may cost more in some forest areas than in others.
+\textbf{Logistic Regression, weaknesses.} The model assumes additive log-odds, so it cannot capture threshold effects or interactions (for example, whether wind matters more in some fuel types than in others) unless we add such terms by hand. We did not test whether such interactions exist in this data. Balanced weighting also treats every region alike, although a missed fire may cost more in some forest areas than in others.
+
+\textbf{Linear SVC.} It ranks the fires as well as Logistic Regression (Table~\ref{tab:linear_metrics}) but gives no probabilities and no odds ratios, and its chosen $C$ sits at the edge of the grid.
+
+\textbf{Baselines.} The size-only baseline is the useful one: it shows that most of the signal is in the assessed size, and every later model is judged by what it adds to it. The Dummy baseline only fixes the floor (AP equal to the base rate).

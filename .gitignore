@@ -15,11 +15,14 @@ venv/
 # Submission zip, built by scripts/package_submission.py
 submission/
 
-# Personal reflections: each member uploads their own to D2L, so they are never committed
+# Individual reflections: collected here for the submission zip, never committed
 reflections/
 
 # Report build output
 docs/report/build/
+
+# Coverage data
+.coverage
 
 # Copy of results/best_params.json made by scripts/chronological_check.py
 results/chronological/best_params.json
