@@ -47,7 +47,7 @@ Table~\ref{tab:all_models} gives the out-of-fold AP on the training set and the 
 \end{tabular}
 \end{table}
 
-Gradient Boosting has the highest test AP, 0.610, against 0.444 for the size-only baseline, a gain of 0.166. The next three models are within 0.011 of it, and all six full models stay above the size-only baseline (lowest: k-NN, 0.568). At a 10\% budget the six find between 83.3\% and 87.1\% of the large fires, against 74.7\% for the size-only baseline, but their intervals overlap almost completely, so the recall figures do not rank them.
+Gradient Boosting has the highest test AP, 0.610, against 0.444 for the size-only baseline, a gain of 0.166. The next three models are within about 0.01 of it, and all six full models stay above the size-only baseline (lowest: k-NN, 0.568). At a 10\% budget the six find between 83.3\% and 87.1\% of the large fires, against 74.7\% for the size-only baseline, but their intervals overlap almost completely, so the recall figures do not rank them.
 
 \begin{figure}[htbp]
 \centering
@@ -65,7 +65,7 @@ Figure~\ref{fig:recall_budget} shows the same result at every budget up to 30\%.
 \label{fig:cv_vs_test}
 \end{figure}
 
-Figure~\ref{fig:cv_vs_test} shows why the order of the top models should not be over-read. The out-of-fold AP, which uses only training data, puts the linear SVC first and Gradient Boosting fifth of the six full models; the test AP puts Gradient Boosting first. The Random Forest is the only full model whose test AP is higher than its out-of-fold AP. The four best models on test AP are within 0.011 of each other, and the out-of-fold AP of the five full models other than the Random Forest lies within 0.009 (0.620 to 0.629). With only 186 large test fires, such gaps are inside the sampling uncertainty (Section~\ref{sec:deviations}).
+Figure~\ref{fig:cv_vs_test} shows why the order of the top models should not be over-read. The out-of-fold AP, which uses only training data, puts the linear SVC first and Gradient Boosting fifth of the six full models; the test AP puts Gradient Boosting first. The Random Forest is the only full model whose test AP is higher than its out-of-fold AP. The four best models on test AP are within about 0.01 of each other, and the out-of-fold AP of the five full models other than the Random Forest lies within 0.01 (0.620 to 0.629). With only 186 large test fires, such gaps are inside the sampling uncertainty (Section~\ref{sec:deviations}).
 
 \subsection{Success criteria}
 The proposal set three tests for the best model, and Gradient Boosting passes all of them:

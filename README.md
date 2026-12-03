@@ -74,7 +74,7 @@ The handout asks for one compressed folder holding each member's individual refl
 - `reflections/`, one PDF per member (five), taken from the git-ignored `reflections/` folder;
 - `code/`, the repository as committed on `HEAD`, with the dataset.
 
-The script stops and lists what is missing: the report PDF (or one older than its `.tex` files), a `TODO` in the report, fewer than five reflections, no `Project video` line in `docs/report/main.tex`, or no committed dataset.
+The script stops and lists what is missing: the report PDF (or one older than its `.tex` files), a `TODO` in the report, anything other than five distinct, non-empty reflection PDFs, no `Project video` line in `docs/report/main.tex`, or no committed dataset.
 
 Three requirements live outside the repository and are not checked by the script: the project video (uploaded separately on D2L; `docs/report/main.tex` has a `Project video` line saying so), the demo in the last lab session, and the D2L group survey and upload.
 

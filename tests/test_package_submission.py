@@ -28,7 +28,7 @@ def repo(tmp_path):
     )
     (tmp_path / "reflections").mkdir()
     for member in range(5):
-        (tmp_path / f"reflections/member{member}.pdf").write_bytes(b"%PDF reflection")
+        (tmp_path / f"reflections/member{member}.pdf").write_bytes(f"%PDF reflection {member}".encode())
     _set_age(tmp_path / "docs/report/main.tex", seconds_after_pdf=-10, root=tmp_path)
     (tmp_path / "data").mkdir()
     (tmp_path / "data/fires.csv").write_text("a,b\n1,2\n")
@@ -127,3 +127,18 @@ def test_report_without_a_video_line_is_reported(repo):
     (repo / "docs/report/main.tex").write_text("\\documentclass{article}")
     _set_age(repo / "docs/report/main.tex", seconds_after_pdf=-10, root=repo)
     assert any("Project video" in problem for problem in check_inputs(repo))
+
+
+def test_an_empty_reflection_is_reported(repo):
+    (repo / "reflections/member0.pdf").write_bytes(b"")
+    assert any("member0.pdf" in problem and "not a PDF" in problem for problem in check_inputs(repo))
+
+
+def test_a_reflection_that_is_not_a_pdf_is_reported(repo):
+    (repo / "reflections/member0.pdf").write_text("my reflection")
+    assert any("member0.pdf" in problem for problem in check_inputs(repo))
+
+
+def test_a_duplicated_reflection_is_reported(repo):
+    (repo / "reflections/member1.pdf").write_bytes((repo / "reflections/member0.pdf").read_bytes())
+    assert any("identical" in problem for problem in check_inputs(repo))

@@ -57,6 +57,12 @@ def check_inputs(root):
         problems.append(
             f"expected {EXPECTED_REFLECTIONS} reflection PDFs in {REFLECTIONS_DIR}/, found {len(reflections)}"
         )
+    contents = [path.read_bytes() for path in reflections]
+    for path, content in zip(reflections, contents, strict=True):
+        if not content.startswith(b"%PDF"):
+            problems.append(f"{REFLECTIONS_DIR}/{path.name} is empty or not a PDF")
+    if len(set(contents)) < len(contents):
+        problems.append(f"two files in {REFLECTIONS_DIR}/ are identical, so one reflection may be missing")
 
     pdf = root / REPORT_SOURCE
     if pdf.is_file() and any(path.stat().st_mtime > pdf.stat().st_mtime for path in report_sources):
