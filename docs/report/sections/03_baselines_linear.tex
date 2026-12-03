@@ -52,7 +52,7 @@ We then evaluated the frozen model once on the held-out test split (5,566 fires,
 \end{tabular}
 \end{table}
 
-Logistic Regression raises test AP from 0.444 to 0.599 ($+0.155$) and Recall@10\% from 74.7\% to 86.6\%. With a 10\% alert budget it flags 86.6\% of the fires that become large, and 28.9\% of the fires it flags are large, about $9\times$ the 3.3\% base rate. With a 5\% budget it still flags 70.4\% of them.
+Logistic Regression raises test AP from 0.444 to 0.599 ($+0.155$) and Recall@10\% from 74.7\% to 86.6\%. With a 10\% alert budget it flags 86.6\% of the fires that become large, and 28.9\% of the fires it flags are large, about $8.6\times$ the 3.3\% base rate. With a 5\% budget it still flags 70.4\% of them.
 
 \subsection{A second linear model: Linear SVC}
 The proposal named one linear model. We added a scaled, class-balanced \texttt{LinearSVC} to check whether the choice of linear model matters (logged in \texttt{docs/DEVIATIONS.md}). It scores fires with its decision function, because it gives no probabilities. The search over $C \in \{0.01, 0.1, 1.0\}$ chose $C = 0.01$, the smallest value in the grid, so a smaller $C$ might do slightly better. Its pooled out-of-fold AP is 0.629 and its test AP 0.601, against 0.625 and 0.599 for Logistic Regression, and the recall intervals overlap almost completely (Table~\ref{tab:linear_metrics}). The two linear models are therefore interchangeable on this data, and we use Logistic Regression for the coefficient analysis below because its coefficients are easier to read.

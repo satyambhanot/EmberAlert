@@ -5,12 +5,13 @@ Run from the repository root: ``python scripts/package_submission.py``
 The script checks first and then writes ``submission/EmberAlert_Group12.zip`` with:
 
 * ``report/Group12_report.pdf``, copied from ``docs/report/build/``
-* ``reflections/``, one PDF per member, copied from the git-ignored ``reflections/`` folder (the handout lists each
-  member's task 5 as part of the compressed folder)
 * ``code/``, the repository as committed on ``HEAD`` (``git archive``), dataset included
 
-The report must also say where the project video is (the handout's "Task 3 link"), so the script refuses to build
-until ``docs/report/main.tex`` has a "Project video" line.
+Reflections are not part of the zip: each member uploads their own to the separate D2L reflection dropbox, which the
+professor said is not reviewed as part of the repository.
+
+The report must also say where the project video is, so the script refuses to build until ``docs/report/main.tex``
+has a "Project video" line.
 """
 
 import io
@@ -23,8 +24,6 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REPORT_SOURCE = Path("docs/report/build/Group12_report.pdf")
 REPORT_IN_ZIP = "report/Group12_report.pdf"
-REFLECTIONS_DIR = Path("reflections")
-EXPECTED_REFLECTIONS = 5  # one per group member
 OUTPUT = Path("submission/EmberAlert_Group12.zip")
 VIDEO_LINE = re.compile(r"Project video")
 
@@ -52,12 +51,6 @@ def check_inputs(root):
     if main_tex.is_file() and not VIDEO_LINE.search(main_tex.read_text(encoding="utf-8")):
         problems.append("no 'Project video' line in docs/report/main.tex (say where the video is submitted)")
 
-    reflections = sorted((root / REFLECTIONS_DIR).glob("*.pdf"))
-    if len(reflections) != EXPECTED_REFLECTIONS:
-        problems.append(
-            f"expected {EXPECTED_REFLECTIONS} reflection PDFs in {REFLECTIONS_DIR}/, found {len(reflections)}"
-        )
-
     pdf = root / REPORT_SOURCE
     if pdf.is_file() and any(path.stat().st_mtime > pdf.stat().st_mtime for path in report_sources):
         problems.append(f"report out of date: a .tex file is newer than {REPORT_SOURCE}, so rebuild it")
@@ -84,8 +77,6 @@ def build_zip(root, out):
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.write(root / REPORT_SOURCE, REPORT_IN_ZIP)
-        for reflection in sorted((root / REFLECTIONS_DIR).glob("*.pdf")):
-            archive.write(reflection, f"{REFLECTIONS_DIR.as_posix()}/{reflection.name}")
         tar_bytes = _git(root, "archive", "--format=tar", "HEAD")
         with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as tar:
             for member in tar:

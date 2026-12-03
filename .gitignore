@@ -15,7 +15,7 @@ venv/
 # Submission zip, built by scripts/package_submission.py
 submission/
 
-# Individual reflections: collected here for the submission zip, never committed
+# Personal reflections: each member uploads their own to D2L, so they are never committed
 reflections/
 
 # Report build output
