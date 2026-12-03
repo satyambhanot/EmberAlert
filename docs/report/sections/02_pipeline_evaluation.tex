@@ -14,7 +14,7 @@ Every model goes through the same steps (\texttt{wildfire\_\allowbreak project.i
 \end{enumerate}
 Eight models take part: two baselines, two linear models (Section~\ref{sec:baselines_linear}), two tree ensembles (Section~\ref{sec:trees}) and an SVC and k-NN (Section~\ref{sec:kernel_distance}).
 
-Because only 3.3\% of fires are large, each model also gets a way to weight the rare class. Logistic Regression, the linear SVC, Random Forest and the RBF SVC use \texttt{class\_weight="balanced"}, Gradient Boosting gets the equivalent balanced sample weights, and k-NN, which has no class weight, uses distance weighting instead.
+Because only 3.3\% of fires are large, most models also weight the rare class. Logistic Regression, the linear SVC, Random Forest and the RBF SVC use \texttt{class\_weight="balanced"}, Gradient Boosting gets the equivalent balanced sample weights, but k-NN has no class weight and so gets none: its distance weighting favours closer neighbours and does not give the rare class extra weight (Section~\ref{sec:kernel_distance}).
 
 \subsection{Metrics}
 Only 3.3\% of fires are large, so accuracy says little: always answering ``small'' is 96.7\% accurate and finds nothing. We therefore rank models by \emph{average precision} (AP), which summarizes the trade-off between precision and recall over every possible cutoff. A model with no skill scores the share of large fires, 0.033, which is what the Dummy baseline gets. ROC AUC is reported too, but it separates the models poorly: the size-only baseline already reaches 0.926 and the six full models lie between 0.935 and 0.967.
