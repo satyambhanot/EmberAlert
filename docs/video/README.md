@@ -1,6 +1,6 @@
 # Video plan
 
-The video is worth 18 of 50 marks and has to run between 7 and 10 minutes. The planned length is about 9:15, with
+The video is worth 18 of 50 marks and has to run between 7 and 10 minutes. The planned length is about 9:25, with
 all five of us speaking. The deck is `docs/slides/EmberAlert_slides.pptx` (23 recorded slides plus an appendix that is
 not recorded); the words are in `script.md`.
 
@@ -12,11 +12,11 @@ has not been checked against a recording.
 | Block | Slides | Speaker | Estimated time |
 |---|---|---|---|
 | Problem and goals, then the close | 1 to 4, 22 to 23 | Navjot | 1:48 |
-| Data and workflow | 5 to 8 | Satyam | 1:52 |
+| Data and workflow | 5 to 8 | Satyam | 1:57 |
 | Models | 9 to 12 | Jubayer | 1:36 |
-| Results | 13 to 16 | Iesrat | 1:51 |
-| Impact, changes and the answer | 17 to 21 | Nikita | 1:56 |
-| **Total** | | | **9:04, about 9:15 with hand-overs** |
+| Results | 13 to 16 | Iesrat | 1:52 |
+| Impact, changes and the answer | 17 to 21 | Nikita | 2:00 |
+| **Total** | | | **9:15, about 9:25 with hand-overs** |
 
 Navjot's slides 22 to 23 come at the end (the summary and thank-you), so he speaks first and last. Each hand-over is
 written into the last line of the block ("Satyam will now describe the data.").
@@ -25,10 +25,8 @@ written into the last line of the block ("Satyam will now describe the data.").
 
 | File | Use |
 |---|---|
-| `script.md` | The one script: a block per slide with speaker, time, click cues, emphasis and the quoted words. `build_deck.py` copies each block into that slide's speaker notes |
+| `script.md` | The one script: a block per slide with speaker, time, what each click shows, emphasis and the quoted words. `build_deck.py` copies each block into that slide's speaker notes |
 | `timing.py` | Speaking-time estimate per slide and per speaker |
-| `../slides/ANIMATIONS.md` | What each click does, and the manual test to run before recording |
-| `../slides/QA_REPORT.md` | Coverage of the rubric, number checks, open items |
 
 After editing `script.md`, run `python3 docs/video/timing.py`, then rebuild the deck
 (`python3 docs/slides/build_deck.py`) so the notes match.

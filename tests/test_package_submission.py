@@ -4,7 +4,7 @@ import zipfile
 
 import pytest
 
-from scripts.package_submission import UCIDS, build_zip, check_inputs, main
+from scripts.package_submission import build_zip, check_inputs, main
 
 
 def _git(root, *args):
@@ -19,15 +19,12 @@ def _set_age(path, seconds_after_pdf, root):
 
 @pytest.fixture
 def repo(tmp_path):
-    """A fake repository with a report, five reflections, a committed dataset and a code file."""
+    """A fake repository with a report, a committed dataset and a code file."""
     (tmp_path / "docs/report/build").mkdir(parents=True)
     (tmp_path / "docs/report/build/Group12_report.pdf").write_bytes(b"%PDF report")
     (tmp_path / "docs/report/sections").mkdir()
     (tmp_path / "docs/report/main.tex").write_text("\\documentclass{article}")
     _set_age(tmp_path / "docs/report/main.tex", seconds_after_pdf=-10, root=tmp_path)
-    (tmp_path / "reflections").mkdir()
-    for ucid in UCIDS:
-        (tmp_path / "reflections" / f"{ucid}_reflection.pdf").write_bytes(b"%PDF")
     (tmp_path / "data").mkdir()
     (tmp_path / "data/fires.csv").write_text("a,b\n1,2\n")
     (tmp_path / "src").mkdir()
@@ -43,16 +40,16 @@ def test_complete_submission_builds_the_zip(repo):
     out = build_zip(repo, repo / "submission/out.zip")
     names = set(zipfile.ZipFile(out).namelist())
     assert "report/Group12_report.pdf" in names
-    assert {f"reflections/{ucid}_reflection.pdf" for ucid in UCIDS} <= names
+    assert not any("reflection" in name for name in names)
     assert "code/data/fires.csv" in names
     assert "code/src/model.py" in names
 
 
-def test_missing_reflection_names_the_ucid_and_main_exits(repo):
-    (repo / "reflections" / "30304908_reflection.pdf").unlink()
+def test_missing_report_makes_main_exit(repo):
+    (repo / "docs/report/build/Group12_report.pdf").unlink()
     problems = check_inputs(repo)
     assert len(problems) == 1
-    assert "30304908" in problems[0]
+    assert "report missing" in problems[0]
     with pytest.raises(SystemExit) as exit_info:
         main(repo)
     assert exit_info.value.code == 1
