@@ -133,3 +133,12 @@ def test_preprocessor_gives_missing_categories_their_own_column(wildfire_sample)
     X, _ = wildfire_sample
     prep = build_preprocessor().fit(X)
     assert any(name.endswith("_missing") for name in prep.get_feature_names_out())
+
+
+def test_preprocessor_without_missing_category(wildfire_sample):
+    X, _ = wildfire_sample
+    prep = build_preprocessor(missing_as_category=False)
+    transformed = prep.fit_transform(X)
+    assert not any(name.endswith("_missing") for name in prep.get_feature_names_out())
+    dense = transformed.toarray() if hasattr(transformed, "toarray") else transformed
+    assert not np.isnan(dense).any()
