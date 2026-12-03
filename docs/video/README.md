@@ -1,60 +1,54 @@
 # Video plan
 
-The video is worth 18 of 50 marks and has to run between 7 and 10 minutes. We aim for 9:00, with all five of us
-speaking.
+The video is worth 18 of 50 marks and has to run between 7 and 10 minutes. The planned length is about 9:15, with
+all five of us speaking. The deck is `docs/slides/EmberAlert_slides.pptx` (23 recorded slides plus an appendix that is
+not recorded); the words are in `script.md`.
 
-## Segments
+## Speakers and timing
 
-| Segment | Content | Length | Speaker |
+Estimated at 135 words per minute with `python3 docs/video/timing.py` (numbers are counted as spoken). The estimate
+has not been checked against a recording.
+
+| Block | Slides | Speaker | Estimated time |
 |---|---|---|---|
-| A | Problem and client: the decision at the first assessment, false alarms against missed large fires | 1:00 | Navjot |
-| B | Dataset and leakage: 2006 to 2025 data, target definition, the 24 columns dropped for timing | 1:30 | Satyam |
-| C | Pipeline, baselines and logistic regression | 1:30 | Jubayer |
-| D | Trees: Random Forest, Gradient Boosting, overfitting curve | 1:00 | Navjot |
-| E | SVC and k-NN: subset tuning, distance weighting, ties | 1:00 | Nikita |
-| F | Results: comparison table, curves, recall at a 10% budget, the proposal's success criteria | 1:30 | Iesrat |
-| G1 | Interpretation and impact: permutation importance, coefficients, what it means for a duty officer | 1:00 | Jubayer |
-| G2 | Deviations, limitations, wrap-up | 0:30 | Nikita |
+| Problem and goals, then the close | 1 to 4, 22 to 23 | Navjot | 1:48 |
+| Data and workflow | 5 to 8 | Satyam | 1:52 |
+| Models | 9 to 12 | Jubayer | 1:36 |
+| Results | 13 to 16 | Iesrat | 1:51 |
+| Impact, changes and the answer | 17 to 21 | Nikita | 1:56 |
+| **Total** | | | **9:04, about 9:15 with hand-overs** |
+
+Navjot's slides 22 to 23 come at the end (the summary and thank-you), so he speaks first and last. Each hand-over is
+written into the last line of the block ("Satyam will now describe the data.").
+
+## Files
+
+| File | Use |
+|---|---|
+| `script.md` | The one script: a block per slide with speaker, time, click cues, emphasis and the quoted words. `build_deck.py` copies each block into that slide's speaker notes |
+| `timing.py` | Speaking-time estimate per slide and per speaker |
+| `../slides/ANIMATIONS.md` | What each click does, and the manual test to run before recording |
+| `../slides/QA_REPORT.md` | Coverage of the rubric, number checks, open items |
+
+After editing `script.md`, run `python3 docs/video/timing.py`, then rebuild the deck
+(`python3 docs/slides/build_deck.py`) so the notes match.
 
 ## Rules
 
-1. One idea per slide.
-2. Every number comes from `results/` after the results freeze on Fri Nov 20. No prototype figures.
-3. Say what a figure shows before saying what it means.
-4. Do not read the slides word for word. Aim for about 130 to 145 words per minute (roughly 135 words for a 1:00
-   segment).
-5. Record at 1080p with a headset microphone in a quiet room. Leave 10 seconds of silence at the start of each file and
-   5 seconds at the end.
-6. Name files `seg_<letter>_<name>.mp4`, for example `seg_A_navjot.mp4`.
-7. Video files never go into git. Upload them to the shared drive folder (Navjot adds the link here once it exists).
+1. One idea per slide. Say what a slide shows before what it means.
+2. Do not read the slides word for word; the script is written to be spoken, so read it naturally and pause at
+   `[click]`.
+3. Press the click when the cue arrives, not before. Rehearse once in Slide Show mode with Presenter View.
+4. Say "estimate" where the slide says estimate (slide 17), and say the top-four models are close (slides 13 and 14).
+5. Record at 1080p with a headset microphone in a quiet room. Leave 5 seconds of silence at the start and end of each
+   file. Name files `seg_<n>_<name>.mp4`, with `<n>` the order in the video.
+6. Video files never go into git. Upload them to the shared drive; the link goes into the report (`main.tex`, issue
+   #142).
 
-## Deadlines
+## Before recording
 
-| What | When |
-|---|---|
-| Script drafts, reviewed by the team for timing and numbers | Sun Nov 22 |
-| Raw recordings | Tue Nov 24, 23:59 |
-| Edit and export (#54) | Wed Nov 25 |
-| Upload and link check (#55) | Wed Nov 25 |
-
-## Script template
-
-Write each script in `docs/video/script_<letter>.md`:
-
-```markdown
-# Segment <letter>: <title>
-- Speaker:
-- Target length:
-- Slides:
-
-## Slide 1: <title>
-
-### What the viewer sees
-<what is on the slide, which figure files>
-
-### What I say
-<the words, as spoken>
-
-### Numbers used (with source file)
-- <number> (<file it comes from>)
-```
+1. Open the deck in PowerPoint, run Slide Show, and click through once: the click count on each slide must match the
+   `[click]` cues in `script.md` (checked from the file, not yet played).
+2. Read your own block aloud with a timer. If it is more than 10 seconds over the estimate, cut words rather than
+   speaking faster.
+3. All numbers come from `results/`; do not change one in the script without changing it in `build_deck.py`.

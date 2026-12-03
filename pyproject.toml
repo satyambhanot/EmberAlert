@@ -12,6 +12,8 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
+# Deck generator: long XML string literals and small helpers without docstrings
+"docs/slides/build_deck.py" = ["D", "E501", "B905", "RUF001", "RUF005", "RUF046"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
