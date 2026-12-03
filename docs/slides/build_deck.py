@@ -385,6 +385,13 @@ def build_slides():
         return s
 
     members = ["Iesrat Jahan", "Md Jubayer Khan", "Navjot Singh Shienh", "Nikita Williams", "Satyam Bhanot"]
+    cover_members = [
+        "Iesrat Jahan (30304908)",
+        "Md Jubayer Khan (30336019)",
+        "Navjot Singh Shienh (30332849)",
+        "Nikita Williams (30143759)",
+        "Satyam Bhanot (30336297)",
+    ]
     P1, P2, P3, P4, P5, AP = (
         "1 Problem and goals",
         "2 Data and workflow",
@@ -397,7 +404,7 @@ def build_slides():
     # ---- 1 opening
     s = new(1, P1, "EmberAlert")
     s.fill('type="subTitle" idx="1"', ["Can we predict which new Alberta wildfires will become large?"])
-    s.fill('type="body" sz="quarter" idx="10"', members)
+    s.fill('type="body" sz="quarter" idx="10"', cover_members)
     s.fill('type="body" sz="quarter" idx="11"', ["ENSF 611 Project, Group 12  |  December 2026"])
 
     # ---- 2 why it matters
@@ -880,8 +887,8 @@ def build_slides():
     )
     rows.append((NAMES["dummy"], float(TEST["dummy"]["test_ap"]), WARM, f3(TEST["dummy"]["test_ap"])))
     groups = s.hbars(0.6, 1.65, 3.2, 6.0, rows, bar_h=0.42, gap=0.1, vmax=0.7, size=20)
-    brace = s.box(11.1, 1.65, 0.3, 2.45, [], line=RED, geom="rightBracket", lw=28575)
-    note = s.box(11.5, 2.2, 1.8, 1.35, [para("top four", size=20, bold=True, color=RED)], inset=0, anchor="ctr")
+    brace = s.box(11.1, 1.65, 0.3, 1.98, [], line=RED, geom="rightBracket", lw=28575)
+    note = s.box(11.5, 1.97, 1.8, 1.35, [para("top four", size=20, bold=True, color=RED)], inset=0, anchor="ctr")
     s.box(
         0.6,
         5.95,
