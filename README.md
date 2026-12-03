@@ -48,7 +48,7 @@ We compare two linear and four non-linear classifiers against two simple baselin
    ```
 3. Run all cells (*Kernel → Restart & Run All*). The dataset is already in `data/`, so nothing needs to be downloaded.
 
-CI runs on Python 3.11 with the newest versions of the packages in `requirements.txt`; the saved results were written with the library versions listed in the notebook.
+`requirements.txt` pins the library versions that the saved results and figures were regenerated and checked with, and CI installs the same pins on Python 3.11. `requirements-dev.txt` adds the test and lint tools (`pytest`, `pytest-cov`, `ruff`).
 
 Other scripts, all run from the repository root:
 
@@ -59,12 +59,24 @@ python scripts/missing_value_ablation.py  # Gradient Boosting with and without a
 python scripts/chronological_check.py   # train 2006-2021, test 2022-2025; writes results/chronological/ (about 5 minutes)
 python scripts/report_numbers.py        # coefficients, Random Forest depth table, SVC subset check (about 10 minutes)
 (cd docs/report && mkdir -p build && tectonic main.tex --outdir build && cp build/main.pdf build/Group12_report.pdf)   # builds the report
-python scripts/package_submission.py    # builds the submission zip (report and code) once the final report PDF exists; reflections go to D2L separately
+python scripts/package_submission.py    # builds the submission zip once everything listed under Submission is in place
 ```
 
 ## Results
 
 On the 20% test set (5,566 fires, 186 large), Gradient Boosting has the highest average precision, 0.610, against 0.444 for a model that sees only fire size. If crews follow up the 10% of fires with the highest scores, it finds 87.1% of the large fires (95% interval 82.0% to 91.6%) against 74.7% for fire size alone. The top four models are within 0.011 of each other, and we picked Gradient Boosting using the test set, so we treat them as similar. Full tables are in `results/`, and the discussion is in the report (`docs/report/`).
+
+## Submission
+
+The handout asks for one compressed folder holding each member's individual reflection and the combined group report. `python scripts/package_submission.py` builds `submission/EmberAlert_Group12.zip` with:
+
+- `report/Group12_report.pdf`, built from `docs/report/` with the command above;
+- `reflections/`, one PDF per member (five), taken from the git-ignored `reflections/` folder;
+- `code/`, the repository as committed on `HEAD`, with the dataset.
+
+The script stops and lists what is missing: the report PDF (or one older than its `.tex` files), a `TODO` in the report, fewer than five reflections, no `Project video` line in `docs/report/main.tex`, or no committed dataset.
+
+Three requirements live outside the repository and are not checked by the script: the project video (uploaded separately on D2L; `docs/report/main.tex` has a `Project video` line saying so), the demo in the last lab session, and the D2L group survey and upload.
 
 ## Contributing
 
@@ -75,6 +87,7 @@ pip install -r requirements-dev.txt
 ruff check .
 ruff format .
 pytest -q
+pytest -q --cov=src --cov-report=term-missing   # coverage of src/
 ```
 
 - One issue is one branch and one pull request. Branch name: `ws2/WS2-03-metrics` (workstream, issue ID, short topic).

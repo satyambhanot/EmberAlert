@@ -8,8 +8,9 @@ Run from the repository root: ``python scripts/report_numbers.py`` (about 10 min
   ``results/depth_curve.csv``
 * the SVC grid search on 25%, 50% and 100% of the training rows (``docs/DEVIATIONS.md``), saved to
   ``results/svc_subset_check.csv``
+* the tied scores of k-NN, using its out-of-fold scores (report: kernel and distance models)
 
-All three use the same stratified 80/20 split and 5 folds as the notebook, and none touches the test set. The notebook
+All four use the same stratified 80/20 split and 5 folds as the notebook, and none touches the test set. The notebook
 reads the two CSV files instead of repeating the slow searches.
 """
 
@@ -20,10 +21,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import registry, splits
 from src.features import build_features, load_raw_data, make_target
-from src.models.kernel_distance import svc_subset_check
+from src.metrics import alert_cutoff
+from src.models.kernel_distance import score_tie_report, svc_subset_check
 from src.models.linear import explain_logreg
 from src.models.trees import tree_overfitting_curve
-from src.tuning import fit_final, tuned_from_params
+from src.tuning import fit_final, oof_scores, tuned_from_params
 
 RESULTS_DIR = Path("results")
 
@@ -34,9 +36,9 @@ def main() -> None:
     X_train, _, y_train, _ = splits.stratified_split(build_features(raw), make_target(raw))
     cv = splits.make_cv()
 
-    spec = next(spec for spec in registry.discover_specs() if spec.name == "logreg")
-    best_params = json.loads((RESULTS_DIR / "best_params.json").read_text())["logreg"]
-    tuned = tuned_from_params(spec, best_params)
+    specs = {spec.name: spec for spec in registry.discover_specs()}
+    saved_params = json.loads((RESULTS_DIR / "best_params.json").read_text())
+    tuned = tuned_from_params(specs["logreg"], saved_params["logreg"])
     print("Logistic Regression coefficients:")
     print(explain_logreg(fit_final(tuned, X_train, y_train)).round(2).to_string(index=False))
 
@@ -52,6 +54,17 @@ def main() -> None:
     subset_check.to_csv(RESULTS_DIR / "svc_subset_check.csv", index=False)
     print("\nSVC grid search on a share of the training rows:")
     print(subset_check.round(3).to_string(index=False))
+
+    knn_oof = oof_scores(tuned_from_params(specs["knn"], saved_params["knn"]), X_train, y_train, cv)
+    ties = score_tie_report(knn_oof)
+    lowest = knn_oof == knn_oof.min()
+    print("\nk-NN out-of-fold scores:")
+    print(f"  {ties['n_distinct']:,} distinct scores for {ties['n_rows']:,} fires")
+    print(
+        f"  {lowest.sum():,} fires ({lowest.mean():.1%}) share the lowest score, {y_train[lowest].sum()} of them large"
+    )
+    cutoff = alert_cutoff(knn_oof)
+    print(f"  alert cutoff for a 10% budget: {cutoff:.4f}, fires tied at the cutoff: {(knn_oof == cutoff).sum()}")
 
 
 if __name__ == "__main__":

@@ -19,11 +19,16 @@ def _set_age(path, seconds_after_pdf, root):
 
 @pytest.fixture
 def repo(tmp_path):
-    """A fake repository with a report, a committed dataset and a code file."""
+    """A fake repository with a report, five reflections, a committed dataset and a code file."""
     (tmp_path / "docs/report/build").mkdir(parents=True)
     (tmp_path / "docs/report/build/Group12_report.pdf").write_bytes(b"%PDF report")
     (tmp_path / "docs/report/sections").mkdir()
-    (tmp_path / "docs/report/main.tex").write_text("\\documentclass{article}")
+    (tmp_path / "docs/report/main.tex").write_text(
+        "\\documentclass{article}\n\\textbf{Project video:} uploaded separately on D2L.\n"
+    )
+    (tmp_path / "reflections").mkdir()
+    for member in range(5):
+        (tmp_path / f"reflections/member{member}.pdf").write_bytes(b"%PDF reflection")
     _set_age(tmp_path / "docs/report/main.tex", seconds_after_pdf=-10, root=tmp_path)
     (tmp_path / "data").mkdir()
     (tmp_path / "data/fires.csv").write_text("a,b\n1,2\n")
@@ -40,7 +45,7 @@ def test_complete_submission_builds_the_zip(repo):
     out = build_zip(repo, repo / "submission/out.zip")
     names = set(zipfile.ZipFile(out).namelist())
     assert "report/Group12_report.pdf" in names
-    assert not any("reflection" in name for name in names)
+    assert {f"reflections/member{n}.pdf" for n in range(5)} <= names
     assert "code/data/fires.csv" in names
     assert "code/src/model.py" in names
 
@@ -101,3 +106,24 @@ def test_a_report_pdf_older_than_its_sources_is_reported(repo):
 def test_todo_in_the_task_distribution_table_is_reported(repo):
     (repo / "docs/report/task_distribution.tex").write_text("% TODO: confirm the rows")
     assert any("task_distribution.tex" in problem for problem in check_inputs(repo))
+
+
+def test_missing_reflection_is_reported(repo):
+    (repo / "reflections/member0.pdf").unlink()
+    problems = check_inputs(repo)
+    assert any("expected 5 reflection PDFs" in problem and "found 4" in problem for problem in problems)
+    with pytest.raises(SystemExit) as exit_info:
+        main(repo)
+    assert exit_info.value.code == 1
+
+
+def test_missing_reflections_folder_is_reported(repo):
+    for path in (repo / "reflections").glob("*.pdf"):
+        path.unlink()
+    assert any("found 0" in problem for problem in check_inputs(repo))
+
+
+def test_report_without_a_video_line_is_reported(repo):
+    (repo / "docs/report/main.tex").write_text("\\documentclass{article}")
+    _set_age(repo / "docs/report/main.tex", seconds_after_pdf=-10, root=repo)
+    assert any("Project video" in problem for problem in check_inputs(repo))

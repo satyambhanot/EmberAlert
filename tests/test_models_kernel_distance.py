@@ -120,3 +120,10 @@ def test_svc_subset_check_rejects_a_bad_fraction(wildfire_sample):
     X, y = wildfire_sample
     with pytest.raises(ValueError, match="fraction"):
         svc_subset_check(X, y, make_cv(), fractions=(0.0,))
+
+
+def test_svc_subset_check_full_fraction_uses_every_row(wildfire_sample):
+    X, y = wildfire_sample
+    result = svc_subset_check(X, y, make_cv(), fractions=(1.0,))
+    assert list(result["fraction"]) == [1.0]
+    assert result.loc[0, "best_cv_ap"] > 0.1

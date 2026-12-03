@@ -17,7 +17,7 @@ Eight models take part: two baselines, two linear models (Section~\ref{sec:basel
 Because only 3.3\% of fires are large, most models also weight the rare class. Logistic Regression, the linear SVC, Random Forest and the RBF SVC use \texttt{class\_weight="balanced"}, Gradient Boosting gets the equivalent balanced sample weights, but k-NN has no class weight and so gets none: its distance weighting favours closer neighbours and does not give the rare class extra weight (Section~\ref{sec:kernel_distance}).
 
 \subsection{Metrics}
-Only 3.3\% of fires are large, so accuracy says little: always answering ``small'' is 96.7\% accurate and finds nothing. We therefore rank models by \emph{average precision} (AP), which summarizes the trade-off between precision and recall over every possible cutoff. A model with no skill scores the share of large fires, 0.033, which is what the Dummy baseline gets. ROC AUC is reported too, but it separates the models poorly: the size-only baseline already reaches 0.926 and the six full models lie between 0.935 and 0.967.
+Only 3.3\% of fires are large, so accuracy says little: always answering ``small'' is 96.7\% accurate and finds nothing. We therefore rank models by \emph{average precision} (AP), which summarizes the trade-off between precision and recall over every possible cutoff. A model with no skill scores the share of large fires, 0.033, which is what the Dummy baseline gets. All metrics are given to three decimals: the bootstrap intervals are about $\pm 0.05$ wide and the best models differ by about 0.01 AP, so a fourth decimal would add no information. ROC AUC is reported too, but it separates the models poorly: the size-only baseline already reaches 0.926 and the six full models lie between 0.935 and 0.967.
 
 The proposal's second question is how many large fires we find if crews can follow up only about one fire in ten. \emph{Recall at the alert budget} answers it: rank the test fires by score, flag the top 10\% (557 of the 5,566 test fires), and count the share of all large fires among them (Recall@10\%). We also report Recall@5\% (the top 278 fires) as a tighter budget. The 95\% intervals are percentile bootstrap intervals from 1,000 resamples of the test fires. They show the uncertainty from having only 186 large test fires, not uncertainty about future seasons.
 
@@ -48,6 +48,24 @@ Table~\ref{tab:all_models} gives the out-of-fold AP on the training set and the 
 \end{table}
 
 Gradient Boosting has the highest test AP, 0.610, against 0.444 for the size-only baseline, a gain of 0.166. The next three models are within 0.011 of it, and all six full models stay above the size-only baseline (lowest: k-NN, 0.568). At a 10\% budget the six find between 83.3\% and 87.1\% of the large fires, against 74.7\% for the size-only baseline, but their intervals overlap almost completely, so the recall figures do not rank them.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{recall_vs_budget.png}
+\caption{Share of the 186 large test fires found (recall) as the share of test fires flagged grows. The dashed vertical lines mark the 5\% and 10\% budgets.}
+\label{fig:recall_budget}
+\end{figure}
+
+Figure~\ref{fig:recall_budget} shows the same result at every budget up to 30\%. The six full models lie close together, and k-NN sits slightly below the others between 5\% and 15\%. The size-only baseline is clearly lower at the 5\% and 10\% budgets, and the gap narrows as the budget grows. The Dummy baseline stays close to the diagonal, which is what a random ranking gives.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{cv_vs_test_ap.png}
+\caption{Out-of-fold AP on the training set (light bars) and test AP (dark bars) for each model.}
+\label{fig:cv_vs_test}
+\end{figure}
+
+Figure~\ref{fig:cv_vs_test} shows why the order of the top models should not be over-read. The out-of-fold AP, which uses only training data, puts the linear SVC first and Gradient Boosting fifth of the six full models; the test AP puts Gradient Boosting first. The Random Forest is the only full model whose test AP is higher than its out-of-fold AP. The four best models on test AP are within 0.011 of each other, and the out-of-fold AP of the five full models other than the Random Forest lies within 0.009 (0.620 to 0.629). With only 186 large test fires, such gaps are inside the sampling uncertainty (Section~\ref{sec:deviations}).
 
 \subsection{Success criteria}
 The proposal set three tests for the best model, and Gradient Boosting passes all of them:

@@ -1,7 +1,7 @@
-\section{Tree Models}
+\section{Tree models}
 \label{sec:trees}
 
-\subsection{Why Tree Models?}
+\subsection{Why tree models}
 Wind, fuel and weather probably act together on fire growth, and a logistic regression only adds their effects. Trees can split on one feature and then on another inside each branch, so they can pick up such combinations without hand-made interaction terms. We tried two tree ensembles from scikit-learn~\cite{sklearn}, both in \texttt{src/models/trees.py}:
 
 \begin{itemize}
@@ -11,7 +11,7 @@ Wind, fuel and weather probably act together on fire growth, and a logistic regr
 
 Tree splits depend only on the ordering of a feature's values, so scaling does not change them. We set \texttt{scale\_numeric=False} in \texttt{build\_preprocessor} and skip the \texttt{StandardScaler} that logistic regression and the SVMs use.
 
-\subsection{Handling Class Imbalance}
+\subsection{Handling class imbalance}
 Only 3.3\% of the historical fires became large (932 out of 27,828). An unweighted tree model can reach 96.7\% accuracy by predicting ``small'' every time. The two models handle the imbalance differently:
 
 \begin{itemize}
@@ -19,9 +19,9 @@ Only 3.3\% of the historical fires became large (932 out of 27,828). An unweight
     \item \textbf{Gradient Boosting:} \texttt{GradientBoostingClassifier} has no \texttt{class\_weight} argument. We compute \texttt{compute\_sample\_weight("balanced", y)}, put it in \texttt{fit\_params} and pass it to \texttt{fit()} as \texttt{clf\_\_sample\_weight}. Each large fire again counts about 29 times as much as a small one.
 \end{itemize}
 
-\subsection{Tuning and Overfitting Analysis}
+\subsection{Tuning and overfitting analysis}
 Both models were tuned with 5-fold stratified cross-validation on the training set, scored by average precision (AP).
-For Random Forest we searched 9 combinations (\texttt{max\_depth} in $[8, 12, \mathrm{None}]$, \texttt{min\_samples\_leaf} in $[1, 3, 10]$) and the search chose \texttt{max\_depth=None, min\_samples\_leaf=1}: fully grown trees. For Gradient Boosting we searched 8 combinations (\texttt{n\_estimators} in $[100, 200]$, \texttt{learning\_rate} in $[0.05, 0.1]$, \texttt{max\_depth} in $[2, 3]$) and chose \texttt{learning\_rate=0.1, max\_depth=2, n\_estimators=200}. In the grid search the mean AP over the five folds was 0.6255 for Gradient Boosting; pooling the five held-out folds, as in \texttt{results/cv\_summary.csv} and Section~\ref{sec:baselines_linear}, gives an out-of-fold AP of 0.6195 for Gradient Boosting and 0.5704 for Random Forest.
+For Random Forest we searched 9 combinations (\texttt{max\_depth} in $[8, 12, \mathrm{None}]$, \texttt{min\_samples\_leaf} in $[1, 3, 10]$) and the search chose \texttt{max\_depth=None, min\_samples\_leaf=1}: fully grown trees. For Gradient Boosting we searched 8 combinations (\texttt{n\_estimators} in $[100, 200]$, \texttt{learning\_rate} in $[0.05, 0.1]$, \texttt{max\_depth} in $[2, 3]$) and chose \texttt{learning\_rate=0.1, max\_depth=2, n\_estimators=200}. In the grid search the mean AP over the five folds was 0.626 for Gradient Boosting; pooling the five held-out folds, as in \texttt{results/cv\_summary.csv} and Section~\ref{sec:baselines_linear}, gives an out-of-fold AP of 0.620 for Gradient Boosting and 0.570 for Random Forest.
 
 To see how depth changes the Random Forest we ran \texttt{tree\_overfitting\_curve} on the 22,262 training rows with the same 5 folds (Table~\ref{tab:depth_curve}).
 
@@ -57,19 +57,23 @@ Table~\ref{tab:tree_metrics} shows the test results. Gradient Boosting has the h
   \toprule
   Model & Test AP & Recall@10\% (95\% CI) & Precision@10\% \\
   \midrule
-  Gradient Boosting & 0.6103 & 0.8710\,[0.8202, 0.9158] & 0.2908 \\
-  Logistic Regression & 0.5988 & 0.8656\,[0.8141, 0.9138] & 0.2890 \\
-  Random Forest & 0.5810 & 0.8656\,[0.8115, 0.9106] & 0.2890 \\
+  Gradient Boosting & 0.610 & 0.871\,[0.820, 0.916] & 0.291 \\
+  Logistic Regression & 0.599 & 0.866\,[0.814, 0.914] & 0.289 \\
+  Random Forest & 0.581 & 0.866\,[0.812, 0.911] & 0.289 \\
   \bottomrule
 \end{tabular}
 \end{table}
 
 The three recall intervals overlap almost completely, and Gradient Boosting leads Logistic Regression by 0.011 AP. So the data do not show that the interactions we expected matter much: a linear model does nearly as well as the best tree model. Of the three, the Random Forest ranks fires least well (AP 0.581), even though its 10\% recall equals that of Logistic Regression.
 
-\subsection{Feature Importance}
+\subsection{Feature importance}
 We computed permutation importance for Gradient Boosting, the best model, on the test set: each raw feature is shuffled 10 times before the preprocessor, so a categorical feature stays one unit, and we record the drop in AP. The five largest drops are \texttt{log\_assessment\_ha} (0.321), \texttt{spread\_rate\_m\_per\_min} (0.115), \texttt{relative\_humidity} (0.054), \texttt{wind\_speed\_kmh} (0.042) and \texttt{latitude} (0.040). Fire size at assessment dominates. Latitude has the largest coefficient in the logistic regression but only the fifth largest permutation drop here, so the two models do not rank the features the same way. We did not report Gini impurity importance (\texttt{impurity\_importance\_table}), which favors features with many distinct values.
 
-\subsection{Strengths and Weaknesses}
-\textbf{Strengths:} Trees need no scaling, handle skewed features, and can use feature combinations without extra terms. The cross-validation fits in the grid search are independent of each other, so they could run in parallel, although our tuning code runs them one at a time (\texttt{n\_jobs=1} in \texttt{src/tuning.py}).
+\subsection{Strengths and weaknesses}
+\textbf{Random Forest, strengths.} It needs no scaling, can use feature combinations without extra terms, and averaging 300 trees keeps its out-of-fold ranking usable even with fully grown trees (training AP 1.000, validation AP 0.578 in Table~\ref{tab:depth_curve}).
 
-\textbf{Weaknesses:} A 300-tree forest cannot be drawn and read the way one tree can. Boosting builds its trees in sequence, so a single boosted model cannot be fitted in parallel. On this data the extra complexity bought at most 0.011 AP over Logistic Regression.
+\textbf{Random Forest, weaknesses.} It ranks fires least well of the three models in Table~\ref{tab:tree_metrics} (test AP 0.581, out-of-fold AP 0.570, the lowest of the six full models), and a 300-tree forest cannot be drawn and read the way one tree can.
+
+\textbf{Gradient Boosting, strengths.} It has the highest test AP of all eight models (0.610) and the best Recall@10\% of the three models here, and it does so with shallow trees (\texttt{max\_depth=2}). Its permutation importances show which features drive the score (previous subsection).
+
+\textbf{Gradient Boosting, weaknesses.} Its lead is small: 0.011 test AP over Logistic Regression, inside the bootstrap intervals, and its out-of-fold AP (0.620) is below that of the linear models and the SVC. On the chronological split it falls to 0.687 test AP, below the linear models and k-NN (Section~\ref{sec:deviations}). Boosting builds its trees in sequence, so it cannot fit the trees of one model in parallel, and \texttt{GradientBoostingClassifier} needs the sample weights passed by hand.
