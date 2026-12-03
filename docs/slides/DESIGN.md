@@ -25,7 +25,7 @@ Edit text or numbers in `build_deck.py` or `script.md`, not in the `.pptx`, or t
 5. Charts are native shapes where possible (they stay editable); figures from `figures/` are used as they are.
 6. Sketches of model boundaries are conceptual and say so ("not our data").
 7. Estimates are labelled as estimates; anything chosen with the test set is said to be.
-8. Animations are click-triggered entrance effects only. The spec is in `ANIMATIONS.md`.
+8. Animations are click-triggered entrance effects only. What each click shows is in the `Animation` line of each slide in `docs/video/script.md`. Slide 6 has a Morph transition from the shared "3.3%" card; every other slide fades.
 9. Each slide's speaker notes hold the speaker, time, animation cues and words from `docs/video/script.md`.
 
 ## Colours (on the template's red and orange)

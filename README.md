@@ -56,7 +56,7 @@ Other scripts, all run from the repository root:
 python scripts/chronological_check.py   # train 2006-2021, test 2022-2025; writes results/chronological/ (about 5 minutes)
 python scripts/report_numbers.py        # coefficients, Random Forest depth table, SVC subset check (about 10 minutes)
 (cd docs/report && mkdir -p build && tectonic main.tex --outdir build && cp build/main.pdf build/Group12_report.pdf)   # builds the report
-python scripts/package_submission.py    # builds the submission zip once the report PDF and all reflections exist
+python scripts/package_submission.py    # builds the submission zip (report and code) once the final report PDF exists; reflections go to D2L separately
 ```
 
 ## Contributing
