@@ -68,15 +68,14 @@ On the 20% test set (5,566 fires, 186 large), Gradient Boosting has the highest 
 
 ## Submission
 
-The handout asks for one compressed folder holding each member's individual reflection and the combined group report. `python scripts/package_submission.py` builds `submission/EmberAlert_Group12.zip` with:
+`python scripts/package_submission.py` builds `submission/EmberAlert_Group12.zip` with:
 
 - `report/Group12_report.pdf`, built from `docs/report/` with the command above;
-- `reflections/`, one PDF per member (five), taken from the git-ignored `reflections/` folder;
 - `code/`, the repository as committed on `HEAD`, with the dataset.
 
-The script stops and lists what is missing: the report PDF (or one older than its `.tex` files), a `TODO` in the report, anything other than five distinct, non-empty reflection PDFs, no `Project video` line in `docs/report/main.tex`, or no committed dataset.
+The script stops and lists what is missing: the report PDF (or one older than its `.tex` files), a `TODO` in the report, no `Project video` line in `docs/report/main.tex`, or no committed dataset.
 
-Three requirements live outside the repository and are not checked by the script: the project video (uploaded separately on D2L; `docs/report/main.tex` has a `Project video` line saying so), the demo in the last lab session, and the D2L group survey and upload.
+Three requirements live outside the repository and are not checked by the script: the project video (uploaded separately on D2L; `docs/report/main.tex` has a `Project video` line saying so), the demo in the last lab session, and the D2L group survey. Individual reflections are not part of the zip or the repository: each member uploads their own to the separate D2L reflection dropbox.
 
 ## Contributing
 
