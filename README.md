@@ -9,6 +9,8 @@ ENSF 611 (Machine Learning for Software Engineers), Fall 2026, Group 12.
 
 We compare two linear and four non-linear classifiers against two simple baselines, using only what is known at the initial assessment.
 
+**Project report:** [docs/report/Group12_report.pdf](docs/report/Group12_report.pdf)
+
 **Project video:** [ENSF_611_Presentation_Video.mp4](https://uofc-my.sharepoint.com/:v:/r/personal/satyam_bhanot1_ucalgary_ca/Documents/Microsoft%20Teams%20Chat%20Files/ENSF_611_Presentation_Video.mp4?d=wdc8b886984184f5d87b9a2a94db00c9f&csf=1&web=1&e=kIneJK) (UCalgary OneDrive).
 
 ## Repository layout
