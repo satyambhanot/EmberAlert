@@ -9,6 +9,8 @@ ENSF 611 (Machine Learning for Software Engineers), Fall 2026, Group 12.
 
 We compare two linear and four non-linear classifiers against two simple baselines, using only what is known at the initial assessment.
 
+**Project video:** [ENSF_611_Presentation_Video.mp4](https://uofc-my.sharepoint.com/:v:/r/personal/satyam_bhanot1_ucalgary_ca/Documents/Microsoft%20Teams%20Chat%20Files/ENSF_611_Presentation_Video.mp4?d=wdc8b886984184f5d87b9a2a94db00c9f&csf=1&web=1&e=kIneJK) (UCalgary OneDrive).
+
 ## Repository layout
 
 ```
@@ -75,7 +77,7 @@ On the 20% test set (5,566 fires, 186 large), Gradient Boosting has the highest 
 
 The script stops and lists what is missing: the report PDF (or one older than its `.tex` files), a `TODO` in the report, no `Project video` line in `docs/report/main.tex`, or no committed dataset.
 
-Three requirements live outside the repository and are not checked by the script: the project video (uploaded separately on D2L; `docs/report/main.tex` has a `Project video` line saying so), the demo in the last lab session, and the D2L group survey. Individual reflections are not part of the zip or the repository: each member uploads their own to the separate D2L reflection dropbox.
+Three requirements live outside the repository and are not checked by the script: the project video (linked at the top of this README and in the report's `Project video` line), the demo in the last lab session, and the D2L group survey. Individual reflections are not part of the zip or the repository: each member uploads their own to the separate D2L reflection dropbox.
 
 ## Contributing
 
